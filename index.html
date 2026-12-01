@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-B4UpSqzs12PnbdYA4U8Rh1Y+Qy+C2v7Koo4Hc/aXgkg=' 'sha256-wa+AduYcWrg+F2ifzr4zGsep8ZcHOGqmd7ahMoJphCM=' 'sha256-YuQlnHxdtlrHMztMFAy4cRMmy6HkSgjWw+wUGr/Ob70='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-B4UpSqzs12PnbdYA4U8Rh1Y+Qy+C2v7Koo4Hc/aXgkg=' 'sha256-wa+AduYcWrg+F2ifzr4zGsep8ZcHOGqmd7ahMoJphCM=' 'sha256-Cbn6kM7CYFOQ2hfBrpKF/Sij8mZG34XRRoLWv9a9eoE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,6 +82,16 @@ font-size: 1.05rem; border-radius: 50%; }
 .sv-qa button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center}.sv-qa button:disabled{background:var(--surface);color:var(--faint,#8A94A6)}
 .sv-hint{margin:8px 2px 0;font-size:.8125rem;color:var(--muted);font-weight:600}
 .sv-sec{margin:20px 2px 8px;font-size:.8125rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.km-bal{padding:18px 18px 14px;margin-bottom:12px}.km-bal__lab{font-size:.875rem;font-weight:700;color:var(--muted)}.km-bal__n{font-size:2.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:2px 0 4px}
+.km-bal.is-neg .km-bal__n{color:#A31B3C}.km-bal__note{margin:0 0 6px;font-size:.9375rem;font-weight:600;color:#A31B3C}.km-bal__sub{margin:0 0 12px;font-size:.875rem;color:var(--muted);font-weight:600}
+.km-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.km-top .km-bal__n{font-size:2rem;margin:0}.km-bal__note.is-ok{color:var(--muted)}.km-blk{border-top:1px solid var(--line);padding:10px 0 8px}.km-blk__h{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}.km-line{display:flex;justify-content:space-between;align-items:baseline;font-size:.9375rem;font-weight:600;padding:2px 0}.km-line b{font-weight:800}.km-line.is-left b{color:#1E7B46}.km-line.is-neg b{color:#A31B3C}.km-bar{height:8px;border-radius:4px;background:var(--surface,#EEF1F6);overflow:hidden;margin:6px 0 4px}.km-bar i{display:block;height:100%;background:var(--accent,#265CDA)}.km-bar.is-over i{background:#A31B3C}.km-bal__row{display:flex;gap:8px}.km-bal__row>div{flex:1;background:var(--accent-soft);border-radius:12px;padding:8px 10px}.km-bal__row b{display:block;font-size:1.0625rem}.km-bal__row span{font-size:.75rem;color:var(--muted);font-weight:700}
+.km-form{padding:12px;margin:12px 0;display:flex;flex-direction:column;gap:8px}.km-form .field{height:44px;width:100%}.km-form .btn{height:44px}.km-form__h{font-weight:800;font-size:1rem}.km-form__row{display:flex;gap:8px}.km-form__row .field{flex:1;min-width:0}
+.km-r,.km-w{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.card>.km-r:first-child,.card>.km-w:first-child{border-top:0}
+.km-r__b{flex:1;min-width:0}.km-r__t{font-weight:700;font-size:.9375rem;overflow:hidden;text-overflow:ellipsis}.km-r__m{font-size:.8125rem;color:var(--muted);margin-top:2px}.km-r__a{font-weight:800;white-space:nowrap}.km-r__a.is-in{color:#1E7B46}.km-r__a.is-out{color:var(--muted);text-decoration:line-through}
+.km-r__x{width:44px;height:44px;border:0;background:none;font-size:1.4rem;color:var(--muted);cursor:pointer}.km-r.is-unread .km-r__t{font-weight:800}.km-r.is-unread .km-r__t::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:middle}
+.km-w__ok{font-size:.8125rem;font-weight:700;margin-top:2px;color:var(--muted)}.km-w__ok.is-yes{color:#1E7B46}.km-w__ok.is-no{color:#A15C00}.btn--sm{height:40px;padding:0 12px;font-size:.875rem}.km-buy{display:flex;gap:8px;padding:8px 14px 12px}.km-buy .field{flex:1;min-width:0;height:44px}
+.km-acts{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}.km-q{width:100%;height:44px;margin:12px 0 4px}.sv-tabs{margin-bottom:10px}.sv-tabs .seg__btn,#moneyRoot .seg__btn{white-space:nowrap;padding-left:6px;padding-right:6px}.btn--ghost{background:var(--paper,#fff);color:var(--accent-dark);border:1.5px solid var(--line)}.sv-open{display:flex;align-items:center;justify-content:center;margin-top:12px;height:44px;text-decoration:none}.pill--late{background:#FCE8EE;color:#A31B3C}
+.sv-older{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;padding:0 2px;font-family:inherit;cursor:pointer}
 .sv-card{padding:0;overflow:hidden}.sv-row{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 12px 8px 10px;border-top:1px solid var(--line)}.sv-row:first-child{border-top:0}
 .sv-ck{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}.sv-ck i{width:30px;height:30px;border-radius:50%;border:2.5px solid #B7C0CF;display:grid;place-items:center}
 .sv-ck.is-on i{background:var(--accent);border-color:var(--accent);color:#fff}.sv-ck svg{width:18px;height:18px;stroke-width:3}
@@ -1422,7 +1432,8 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 <main id="app" hidden>
 <!-- MY DAY (personal; the server only sends it for the right link) -->
 <section class="screen" id="screen-school" hidden><div id="schoolRoot"></div></section>
-<section class="screen" id="screen-home" hidden><div id="callsSlot" hidden></div><div id="homeRoot"></div></section>
+<section class="screen" id="screen-home" hidden><div id="callsSlot" hidden></div><div id="homeRoot"></div><div id="smRoot"></div></section>
+<section class="screen" id="screen-money" hidden><div id="moneyRoot"></div></section>
 <section class="screen" id="screen-cal" hidden><div id="calRoot"></div></section>
 <section class="screen" id="screen-me" hidden>
 <div class="seg me-seg" id="meSeg" role="tablist" aria-label="My day">
@@ -1551,6 +1562,7 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 <button type="button" class="seg__btn is-active" data-bud="week" role="tab" aria-selected="true">This week</button>
 <button type="button" class="seg__btn" data-bud="history" role="tab" aria-selected="false">History</button>
 <button type="button" class="seg__btn" data-bud="amazon" role="tab" aria-selected="false" id="budAmzTab" hidden>Amazon</button>
+<button type="button" class="seg__btn" data-bud="kids" role="tab" aria-selected="false">Kids</button>
 </div>
 <div id="budPane-week">
 <div class="sec"><h2 class="sec__title">This week</h2><span class="sec__meta" id="budgetWeek"></span></div>
@@ -1570,6 +1582,7 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 </div>
 <div id="budPane-history" hidden><div id="budHistory"></div></div>
 <div id="budPane-amazon" hidden><div id="budAmazon"></div></div>
+<div id="budPane-kids" hidden><div id="budKids"></div></div>
 <div class="upl-recent" data-upl="budget"></div>
 </section>
 </main>
@@ -1580,7 +1593,8 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 <button type="button" class="nav__item" data-screen="me" id="meNavBtn" hidden><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>Work</button>
 <button type="button" class="nav__item" data-screen="grocery"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>Grocery<span class="nav__badge" id="openBadge" hidden></span></button>
 <button type="button" class="nav__item" data-screen="dinners"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>Dinners</button>
-<button type="button" class="nav__item" data-screen="closet"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>Closet</button>
+<button type="button" class="nav__item" data-screen="closet" id="closetNavBtn"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>Closet</button>
+<button type="button" class="nav__item" data-screen="money" id="moneyNavBtn" hidden><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Budget</button>
 <button type="button" class="nav__item" data-screen="todo"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>To-do<span class="nav__badge" id="todoBadge" hidden></span></button>
 <button type="button" class="nav__item" data-screen="budget" id="budgetNavBtn"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Budget</button>
 </nav>
@@ -1681,7 +1695,7 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 </div>
 <script>
 (function () {
-var SCREENS = ['school', 'home', 'cal', 'me', 'grocery', 'dinners', 'closet', 'todo', 'budget'];
+var SCREENS = ['school', 'home', 'cal', 'me', 'grocery', 'dinners', 'closet', 'money', 'todo', 'budget'];
 var DAY_NAMES = {
 Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday',
 Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday'
@@ -1739,7 +1753,7 @@ function closetCats(person) {
 var prof = CLOSET_PROFILES[personProfile(person)] || CLOSET_PROFILES['default'];
 return prof.map(function (k) { return CLOSET_GROUPS[k]; });
 }
-var TITLES = { school: 'School', home: 'My day', cal: 'Calendar', me: 'Work', grocery: 'Grocery', dinners: 'Dinners', closet: 'Closet', todo: 'To-do', budget: 'Budget' };
+var TITLES = { school: 'School', home: 'My day', cal: 'Calendar', me: 'Work', grocery: 'Grocery', dinners: 'Dinners', closet: 'Closet', money: 'Budget', todo: 'To-do', budget: 'Budget' };
 /* Inline SVG icons (from the design mocks) */
 var P = {
 x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -2219,6 +2233,9 @@ return p;
 function applyRoleNav() {
 var parent = isParent(state.viewer);
 $('budgetNavBtn').hidden = !parent;
+$('moneyNavBtn').hidden = !kmKid();                          // Nov 29: kids with an allowance get Budget in place of Closet
+$('closetNavBtn').hidden = kmKid();
+if (kmKid() && state.screen === 'closet') showScreen('money');
 $('budAmzTab').hidden = !amazonViewer();
 if (!amazonViewer() && state.bud && state.bud.pane === 'amazon') setBudPane('week');
 if (!parent && state.screen === 'budget') showScreen('grocery');
@@ -2237,6 +2254,8 @@ if (name === 'budget' && !isParent(state.viewer)) name = 'grocery';
 if (name === 'me' && !portalOn()) name = 'grocery';
 if (name === 'cal' && !kidCal()) name = 'home';
 if (name === 'school' && !scKid()) name = 'home';
+if (name === 'money' && !kmKid()) name = 'home';
+if (name === 'closet' && kmKid()) name = 'money';
 state.screen = name;
 closeAllMore();
 navCloseAll();
@@ -2251,6 +2270,8 @@ if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-cur
 $('title').textContent = TITLES[name];
 window.scrollTo(0, 0);
 if (name === 'cal') renderCal();
+if (name === 'money') { loadMoney(true); renderMoney(); }
+if (name === 'home') smRender();
 if (name === 'school') { loadSchool(Date.now() - (state._scAt || 0) > 60000); renderSchool(); }
 if (name === 'budget' && state.data && isParent(state.viewer) && !state.bud.led && !state.bud._loading) loadLedger();
 if (name === 'budget' && state.amz && amazonViewer() && !state.amz.loading && (!state.amz.data || Date.now() - (state.amz.at || 0) > 60000)) loadAmazon();   // Amazon spend is never older than a minute when Budget opens
@@ -3330,11 +3351,16 @@ if (x.done && x.due !== ymd) return;
 add({ kind: 'sc', time: x.time || '', title: x.title, sub: [x.cls, SC_LABEL[x.kind] || x.kind, x.due < ymd ? 'Was due ' + dayTitle(x.due) : ''].filter(Boolean).join(', '),
 topic: 'School', doable: true, done: !!x.done, big: !!SC_BIG[x.kind], tap: function () { scToggle(x); } });
 });
+((state.sm && state.sm.data && state.sm.data.messages) || []).forEach(function (m) {   // Nov 29: dated school mail on the grown-ups' day
+if ((m.dates || []).indexOf(ymd) < 0) return;
+add({ kind: 'sm', time: '', title: m.subject, sub: [m.school, dn(m.kid), 'School email'].join(', '), topic: 'School', tap: function () { window.open(m.link, '_blank', 'noopener'); } });
+});
 Object.keys(S.kids || {}).forEach(function (kid) {          // grown-ups: each kid's items, read only
 if (((state.data && state.data.schoolHidden) || []).indexOf(kid) >= 0) return;   // v19: never on this link (the server does not send them either)
 (S.kids[kid] || []).forEach(function (x) {
 if (x.done || !x.due || (isToday ? x.due > ymd : x.due !== ymd)) return;
-add({ kind: 'sk', kid: kid, time: x.time || '', title: x.title, sub: [kid, x.cls, SC_LABEL[x.kind] || x.kind, x.due < ymd ? 'Was due ' + dayTitle(x.due) : ''].filter(Boolean).join(', '),
+if (isToday && x.due < ymd && mdYmd(scAdd(parseYmd(ymd), -3)) > x.due) return;   // fix: old unticked school items stay on the kid's page, not in a grown-up's day
+add({ kind: 'sk', kid: kid, time: x.time || '', title: x.title, sub: [kid, x.cls, SC_LABEL[x.kind] || x.kind, x.due < ymd ? 'Missing, was due ' + dayTitle(x.due) : ''].filter(Boolean).join(', '),
 topic: 'School', big: !!SC_BIG[x.kind] });
 });
 });
@@ -3659,7 +3685,7 @@ function renderHome() {
 var root = $('homeRoot'); if (!root) return;
 root.textContent = '';
 if (!state.data) return;
-callsCard();
+callsCard(); smRender();   // Nov 29: school messages card sits under My day (own root, grown-ups only)
 if (plOn()) { plRender(root, 'plan'); return; }   // v19: the portal person's My day is the Plan view
 var today = mdToday(), items = mdItemsFor(today, true), soon = mdComing(today);
 var doable = items.filter(function (i) { return i.doable; }), done = doable.filter(function (i) { return i.done; }).length;
@@ -3869,7 +3895,23 @@ return { kind: kind || 'Homework', cls: cls, due: due || scNextSchool(today), du
 }
 /* scparse:end */
 function scKid() { return !!(gcKid() && state.data && state.data.schoolApi); }
-function scItems() { return ((state.school && state.school.items) || []).filter(function (x) { return x && x.id && x.title; }); }
+function scItems() {
+var all = ((state.school && state.school.items) || []).filter(function (x) { return x && x.id && x.title; });
+var nm = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }, keep = {}, drop = {}, seen = {};
+all.forEach(function (x) { if (x.source !== 'email') keep[nm(x.title) + '|' + x.due] = 1; });
+// fix (Nov 29): the same assignment from Classroom and from its email shows once (the Classroom one), and two emails
+// about one assignment (due a day apart) show once, a ticked copy winning. Announcement emails are not homework.
+all.slice().sort(function (p, q) { return (q.done ? 1 : 0) - (p.done ? 1 : 0); }).forEach(function (x) {
+if (x.source !== 'email') return;
+if (/^new announcement\b/i.test(x.title) && !x.done) { drop[x.id] = 1; return; }
+var k = nm(x.title), d = parseYmd(x.due || '');
+if (!d) return;
+if (![-1, 0, 1].every(function (n) { return !keep[k + '|' + mdYmd(scAdd(d, n))]; })) { drop[x.id] = 1; return; }
+if (seen[k] && seen[k].some(function (e) { return Math.abs(e - d) <= 864e5 * 1.5; })) { drop[x.id] = 1; return; }
+(seen[k] = seen[k] || []).push(d);
+});
+return all.filter(function (x) { return !drop[x.id]; });
+}
 function scClasses() {
 var n = {}, name = {};
 scItems().forEach(function (x) { var c = String(x.cls || '').trim(), k = c.toLowerCase(); if (!c) return; n[k] = (n[k] || 0) + 1; name[k] = name[k] || c; });
@@ -4041,7 +4083,21 @@ var k = x.due < T ? 'late' : x.due || 'none';
 if (!by[k]) { by[k] = []; groups.push(k); }
 by[k].push(x);
 });
+if (by.late) {                                   // fix: only the last 2 weeks of late work is open; older unticked items fold
+var cut = mdYmd(scAdd(today, -14)), recent = by.late.filter(function (x) { return x.due >= cut; }), older = by.late.filter(function (x) { return x.due < cut; });
+by.late = recent;
+if (!recent.length) groups.splice(groups.indexOf('late'), 1);
+if (older.length) { by.older = older; groups.push('older'); }
+}
 groups.forEach(function (k) {
+if (k === 'older') {
+var ob = el('button', 'sv-sec sv-older'); ob.type = 'button'; ob.setAttribute('aria-expanded', state.sc.older ? 'true' : 'false');
+ob.textContent = (state.sc.older ? '\u25be ' : '\u25b8 ') + 'Older than 2 weeks, not ticked (' + by.older.length + ')';
+ob.addEventListener('click', function () { state.sc.older = !state.sc.older; renderSchool(); });
+root.appendChild(ob);
+if (state.sc.older) { root.appendChild(el('p', 'sv-hint', 'If you already handed these in, tick them so they go away.')); root.appendChild(scCard(by.older, function (x) { return scDayLab(x.due, today); })); }
+return;
+}
 var lab = k === 'late' ? 'Late' : k === 'none' ? 'No date' : scDayLab(k, today);
 var h = el('div', 'sv-sec' + (k === 'late' ? ' sv-late' : ''), lab); root.appendChild(h);
 root.appendChild(scCard(by[k], function (x) { return k === 'late' ? scDayLab(x.due, today) : ''; }));
@@ -4054,6 +4110,7 @@ state.sc = state.sc || { text: '', due: '', test: null, pick: false, open: '', a
 var keep = document.activeElement && document.activeElement.id === 'scQuick';
 root.textContent = '';
 if (!state.school) { root.appendChild(el('p', 'sv-empty', 'Loading\u2026')); return; }
+if (svOn()) { svTabs(root); if (state.sv.tab !== 'hw') { svBody(root); return; } }
 var today = mdToday();
 scQuick(root, today);
 if (keep || state.sc.refocus) { state.sc.refocus = false; var q = $('scQuick'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
@@ -4736,10 +4793,288 @@ var my = showUndo('Cleared ' + n + ' done');
 serverDelete('clearDoneTodos', [], my);
 }
 /* Budget lives in the "Spending history" block below (renderBudget). */
+/* ---------- Kid money (Nov 29): Budget for kids with an allowance, replaces their Closet; grown-ups see it under Budget > Kids ----------
+The server decides everything that matters (whose rows, what counts as outside budget, the balance). */
+function kmOn() { return !!(state.data && state.data.moneyApi); }
+function kmKid() { return kmOn() && !isParent(state.viewer) && !!state.data && state.data.role === 'kid'; }
+function usd(n) { n = Number(n) || 0; var a = Math.abs(n), s = a % 1 ? a.toFixed(2) : String(Math.round(a)); return (n < 0 ? '-$' : '$') + s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function kmMonthLab(k) { var p = String(k).split('-'); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] + ' ' + p[0]; }
+function kmDay(ymd) { var d = parseYmd(ymd); return d ? SC_DN_SHORT[d.getDay()] + ', ' + MON_SHORT[d.getMonth()] + ' ' + d.getDate() : ''; }
+var SC_DN_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Shabbos'], MON_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+state.km = { data: null, loading: false, pane: 'month', q: '', buy: '', adding: false, kidOpen: '', credit: '' };
+function loadMoney(force) {
+if (!kmOn() || (state.km.loading && !force)) return;
+state.km.loading = true;
+run('getKidMoney', [], function (r) { state.km.loading = false; state.km.data = r; renderMoney(); if (state.screen === 'budget') renderKidsBudget(); },
+function () { state.km.loading = false; if (!state.km.data) { state.km.err = true; renderMoney(); } });
+}
+function kmSave(action, form, okMsg) {
+if (state.km.busy) return; state.km.busy = true;
+run(action, [form], function (r) { state.km.busy = false; state.km.data = r; state.km.buy = ''; state.km.adding = false; state.km.credit = ''; if (okMsg) toast(okMsg); renderMoney(); if (state.screen === 'budget') renderKidsBudget(); },
+function (e) { state.km.busy = false; toast((e && e.message) || 'Couldn\u2019t save. Try again'); });
+}
+/* Nov 29 (owner feedback): one total balance, then two countdowns: this month (allowance + rewards vs spent) and since the start.
+Outside-budget buys are in none of the three. */
+function kmBar(spent, given) {
+var bar = el('div', 'km-bar'), f = el('i'), pct = given > 0 ? Math.min(100, Math.max(0, spent / given * 100)) : (spent > 0 ? 100 : 0);
+f.style.width = pct.toFixed(1) + '%'; if (spent > given) bar.classList.add('is-over'); bar.appendChild(f); return bar;
+}
+function kmLine(box, lab, val, cls) { var l = el('div', 'km-line' + (cls ? ' ' + cls : '')); l.appendChild(el('span', '', lab)); l.appendChild(el('b', '', val)); box.appendChild(l); }
+function kmLeft(box, left) { kmLine(box, left < 0 ? 'Over by' : 'Left', usd(Math.abs(left)), left < 0 ? 'is-neg' : 'is-left'); }
+function kmBalanceCard(root, me, forKid) {
+var neg = me.balance < 0, c = el('div', 'card km-bal' + (neg ? ' is-neg' : ''));
+var top = el('div', 'km-top'); top.appendChild(el('div', 'km-bal__lab', forKid ? 'Your balance' : dn(me.person) + '\u2019s balance')); top.appendChild(el('div', 'km-bal__n', usd(me.balance)));
+c.appendChild(top);
+c.appendChild(el('p', 'km-bal__note' + (neg ? '' : ' is-ok'), neg
+? (forKid ? 'You spent ' : dn(me.person) + ' spent ') + usd(-me.balance) + ' more than ' + (forKid ? 'you had' : 'they had') + '. It comes off the next ' + usd(me.allowance) + '.'
+: 'Saved up from every month so far.'));
+var mo = el('div', 'km-blk'), mk = parseYmd(me.month.key + '-01');
+mo.appendChild(el('div', 'km-blk__h', 'This month' + (mk ? ' (' + MON_SHORT[mk.getMonth()] + ')' : '')));
+kmLine(mo, me.canReward ? 'Allowance + rewards' : 'Allowance', usd(me.month.in));
+kmLine(mo, 'Spent', usd(me.month.spent));
+mo.appendChild(kmBar(me.month.spent, me.month.in)); kmLeft(mo, me.month.in - me.month.spent);
+c.appendChild(mo);
+var st = el('div', 'km-blk'), sk = parseYmd(me.start + '-01');
+st.appendChild(el('div', 'km-blk__h', 'Since ' + (sk ? MON_SHORT[sk.getMonth()] + ' ' + sk.getFullYear() : 'the start')));
+kmLine(st, 'Given in total', usd(me.given));
+kmLine(st, 'Spent in total', usd(me.spent));
+st.appendChild(kmBar(me.spent, me.given)); kmLeft(st, me.given - me.spent);
+c.appendChild(st);
+var nx = parseYmd(me.nextCredit);
+c.appendChild(el('p', 'km-bal__sub', '+' + usd(me.allowance) + ' on ' + (nx ? MON_SHORT[nx.getMonth()] + ' ' + nx.getDate() : 'the 1st') + (me.canReward ? ' \u00b7 plus school rewards' : '') +
+' \u00b7 Outside budget this month ' + usd(me.month.outside) + ' (not counted)'));
+root.appendChild(c);
+}
+function kmRow(r, canDel) {
+var row = el('div', 'km-r'), body = el('div', 'km-r__b');
+var isIn = r.kind !== 'spend';
+body.appendChild(el('div', 'km-r__t', isIn ? (r.kind === 'reward' ? 'School reward' : 'Change by ' + dn(r.by)) : r.item));
+var meta = [kmDay(r.date)]; if (!isIn) { if (r.store) meta.push(r.store); meta.push(r.category); } else if (r.reason) meta.push(r.reason);
+body.appendChild(el('div', 'km-r__m', meta.filter(Boolean).join(' \u00b7 ')));
+if (r.outside) body.appendChild(pill('Outside budget', 'pill--person'));
+row.appendChild(body);
+row.appendChild(el('div', 'km-r__a' + (isIn ? ' is-in' : '') + (r.outside ? ' is-out' : ''), (isIn ? (r.amount < 0 ? '' : '+') : '-') + usd(Math.abs(r.amount)).replace('-', isIn && r.amount < 0 ? '-' : '')));
+if (canDel) {
+var x = el('button', 'km-r__x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + r.item);
+x.addEventListener('click', function () { if (confirm('Remove "' + (r.item || 'this') + '"?')) kmSave('kidSpendDelete', { id: r.id }, 'Removed'); });
+row.appendChild(x);
+}
+return row;
+}
+function kmCanDel(r) {
+if (isParent(state.viewer)) return true;
+return r.kind === 'spend' && r.by === state.viewer && String(r.added).slice(0, 10) === mdYmd(new Date());
+}
+function kmSpendForm(root, me, person) {
+var f = el('form', 'card km-form'); f.setAttribute('autocomplete', 'off');
+f.appendChild(el('div', 'km-form__h', person ? 'Add a purchase for ' + dn(person) : 'Add what you bought'));
+var it = el('input', 'field'); it.placeholder = 'What was it?'; it.setAttribute('aria-label', 'What was it'); it.maxLength = 80;
+var row = el('div', 'km-form__row'), amt = el('input', 'field'); amt.placeholder = 'Price'; amt.inputMode = 'decimal'; amt.setAttribute('aria-label', 'Price');
+var st = el('input', 'field'); st.placeholder = 'Store'; st.setAttribute('aria-label', 'Store'); st.maxLength = 40;
+row.appendChild(amt); row.appendChild(st);
+var cat = el('select', 'field'); cat.setAttribute('aria-label', 'Kind');
+me.cats.forEach(function (c) { var o = el('option', '', c + (me.outsideCats.indexOf(c) >= 0 ? ' (outside budget)' : '')); o.value = c; cat.appendChild(o); });
+var dt = el('input', 'field'); dt.type = 'date'; dt.value = mdYmd(new Date()); dt.max = dt.value; dt.setAttribute('aria-label', 'Date');
+var go = el('button', 'btn', 'Add'); go.type = 'submit';
+[it, row, cat, dt, go].forEach(function (x) { f.appendChild(x); });
+f.appendChild(el('p', 'sv-hint', 'Outside budget: ' + me.outsideCats.join(' and ').toLowerCase() + '. They are saved here but don\u2019t come off what you have.'));
+f.addEventListener('submit', function (e) {
+e.preventDefault();
+if (!it.value.trim()) { it.focus(); return; }
+if (!(Number(amt.value.replace(/[$,]/g, '')) > 0)) { amt.focus(); return; }
+kmSave('kidSpendAdd', { person: person || '', item: it.value.trim(), amount: amt.value, store: st.value.trim(), category: cat.value, date: dt.value }, 'Added');
+});
+root.appendChild(f);
+}
+function kmWants(root, me, person) {
+var f = el('form', 'card km-form km-form--one'), it = el('input', 'field'), est = el('input', 'field'), go = el('button', 'btn', 'Add');
+it.placeholder = 'Something you want'; it.setAttribute('aria-label', 'Something you want'); est.placeholder = 'About $'; est.inputMode = 'decimal'; est.setAttribute('aria-label', 'About how much');
+go.type = 'submit'; var row = el('div', 'km-form__row'); row.appendChild(it); row.appendChild(est); row.appendChild(go); f.appendChild(row);
+f.addEventListener('submit', function (e) { e.preventDefault(); if (!it.value.trim()) { it.focus(); return; } kmSave('kidWantAdd', { person: person || '', item: it.value.trim(), est: est.value }, 'Added to your list'); });
+root.appendChild(f);
+if (!me.wants.length) { root.appendChild(el('p', 'md-empty', 'Nothing on the list yet.')); return; }
+var card = el('div', 'card');
+me.wants.forEach(function (w) {
+var r = el('div', 'km-w'), b = el('div', 'km-r__b');
+b.appendChild(el('div', 'km-r__t', w.item));
+var ok = w.est ? w.est <= me.balance : null;
+b.appendChild(el('div', 'km-w__ok' + (ok === true ? ' is-yes' : ok === false ? ' is-no' : ''), w.est ? (ok ? 'About ' + usd(w.est) + ' \u00b7 you can afford it' : 'About ' + usd(w.est) + ' \u00b7 ' + usd(w.est - Math.max(0, me.balance)) + ' short') : 'No price yet'));
+r.appendChild(b);
+var bt = el('button', 'btn btn--sm', 'Bought'); bt.type = 'button';
+bt.addEventListener('click', function () { state.km.buy = state.km.buy === w.id ? '' : w.id; renderMoney(); if (state.screen === 'budget') renderKidsBudget(); });
+var x = el('button', 'km-r__x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + w.item);
+x.addEventListener('click', function () { kmSave('kidWantDelete', { id: w.id }, 'Removed'); });
+r.appendChild(bt); r.appendChild(x); card.appendChild(r);
+if (state.km.buy === w.id) {
+var bf = el('form', 'km-buy'), pr = el('input', 'field'), cs = el('select', 'field'), ok2 = el('button', 'btn', 'Save');
+pr.placeholder = 'What it cost'; pr.inputMode = 'decimal'; pr.value = w.est ? String(w.est) : ''; pr.setAttribute('aria-label', 'What it cost');
+me.cats.forEach(function (c) { var o = el('option', '', c); o.value = c; cs.appendChild(o); }); cs.setAttribute('aria-label', 'Kind');
+ok2.type = 'submit'; bf.appendChild(pr); bf.appendChild(cs); bf.appendChild(ok2);
+bf.addEventListener('submit', function (e) { e.preventDefault(); if (!(Number(pr.value.replace(/[$,]/g, '')) > 0)) { pr.focus(); return; } kmSave('kidWantBought', { id: w.id, amount: pr.value, category: cs.value }, 'Moved to what you bought'); });
+card.appendChild(bf);
+}
+});
+root.appendChild(card);
+}
+function kmHistory(root, me) {
+var q = el('input', 'field km-q'); q.type = 'search'; q.placeholder = 'Search what you bought'; q.setAttribute('aria-label', 'Search'); q.value = state.km.q;
+q.addEventListener('input', function () { state.km.q = q.value; var p = q.selectionStart; renderMoney(); var n = $('kmQ'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} } });
+q.id = 'kmQ'; root.appendChild(q);
+var s = state.km.q.trim().toLowerCase(), by = {}, order = [];
+me.log.filter(function (r) { return r.kind === 'spend' && (!s || (r.item + ' ' + r.store + ' ' + r.category).toLowerCase().indexOf(s) >= 0); }).forEach(function (r) {
+var k = r.date.slice(0, 7); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(r);
+});
+if (!order.length) { root.appendChild(el('p', 'md-empty', s ? 'Nothing matches.' : 'Nothing bought yet.')); return; }
+order.forEach(function (k) {
+var tin = 0, tout = 0; by[k].forEach(function (r) { if (r.outside) tout += r.amount; else tin += r.amount; });
+root.appendChild(makeSec(kmMonthLab(k), usd(tin) + (tout ? ' + ' + usd(tout) + ' outside' : '')));
+var c = el('div', 'card'); by[k].forEach(function (r) { c.appendChild(kmRow(r, kmCanDel(r))); }); root.appendChild(c);
+});
+}
+function renderMoney() {
+var root = $('moneyRoot'); if (!root) return;
+root.textContent = '';
+if (!kmKid()) return;
+var D = state.km.data;
+if (!D) { root.appendChild(el('p', 'sv-empty', state.km.err ? 'Couldn\u2019t load. Pull down to try again.' : 'Loading\u2026')); if (!state.km.loading) loadMoney(); return; }
+var me = D.me; kmBalanceCard(root, me, true);
+var seg = el('div', 'seg'); seg.setAttribute('role', 'tablist');
+[['month', 'This month'], ['wants', 'Want list'], ['history', 'History']].forEach(function (v) {
+var b = el('button', 'seg__btn' + (state.km.pane === v[0] ? ' is-active' : ''), v[1] + (v[0] === 'wants' && me.wants.length ? ' ' + me.wants.length : '')); b.type = 'button'; b.setAttribute('role', 'tab');
+b.setAttribute('aria-selected', state.km.pane === v[0] ? 'true' : 'false');
+b.addEventListener('click', function () { state.km.pane = v[0]; renderMoney(); });
+seg.appendChild(b);
+});
+root.appendChild(seg);
+if (state.km.pane === 'wants') { kmWants(root, me); return; }
+if (state.km.pane === 'history') { kmHistory(root, me); return; }
+kmSpendForm(root, me);
+var mine = me.log.filter(function (r) { return r.date.slice(0, 7) === me.month.key; });
+root.appendChild(makeSec('This month', mine.length ? mine.length + (mine.length === 1 ? ' entry' : ' entries') : ''));
+if (!mine.length) { root.appendChild(el('p', 'md-empty', 'Nothing yet this month.')); return; }
+var c = el('div', 'card'); mine.forEach(function (r) { c.appendChild(kmRow(r, kmCanDel(r))); }); root.appendChild(c);
+}
+/* Grown-ups: Budget > Kids */
+function renderKidsBudget() {
+var root = $('budKids'); if (!root) return;
+root.textContent = '';
+var D = state.km.data;
+if (!D || !D.kids) { root.appendChild(el('p', 'sv-empty', 'Loading\u2026')); if (!state.km.loading) loadMoney(); return; }
+D.kids.forEach(function (k) {
+kmBalanceCard(root, k, false);
+var open = state.km.kidOpen === k.person, bar = el('div', 'km-acts');
+[['add', 'Add a purchase'], ['credit', k.canReward ? 'Reward or change' : 'Change balance'], ['wants', 'Want list ' + k.wants.length]].forEach(function (a) {
+var b = el('button', 'btn btn--sm' + (open && state.km.credit === a[0] ? '' : ' btn--ghost'), a[1]); b.type = 'button';
+b.addEventListener('click', function () { var same = open && state.km.credit === a[0]; state.km.kidOpen = same ? '' : k.person; state.km.credit = same ? '' : a[0]; renderKidsBudget(); });
+bar.appendChild(b);
+});
+root.appendChild(bar);
+if (open && state.km.credit === 'add') kmSpendForm(root, k, k.person);
+if (open && state.km.credit === 'wants') kmWants(root, k, k.person);
+if (open && state.km.credit === 'credit') {
+var f = el('form', 'card km-form'), kind = el('select', 'field'), amt = el('input', 'field'), why = el('input', 'field'), go = el('button', 'btn', 'Save');
+(k.canReward ? [['reward', 'School reward (adds money)'], ['adjust', 'Change (+ or -)']] : [['adjust', 'Change (+ or -)']]).forEach(function (o) { var x = el('option', '', o[1]); x.value = o[0]; kind.appendChild(x); });
+amt.placeholder = 'Amount, like 20 or -15'; amt.inputMode = 'text'; amt.setAttribute('aria-label', 'Amount'); why.placeholder = 'Reason (they see it)'; why.setAttribute('aria-label', 'Reason'); why.maxLength = 120;
+go.type = 'submit'; [kind, amt, why, go].forEach(function (x) { f.appendChild(x); });
+f.addEventListener('submit', function (e) { e.preventDefault(); if (!why.value.trim()) { why.focus(); return; } kmSave('kidCredit', { person: k.person, kind: kind.value, amount: amt.value, reason: why.value.trim() }, 'Saved'); });
+root.appendChild(f);
+}
+var recent = k.log.slice(0, 5);
+root.appendChild(makeSec('Recent for ' + dn(k.person), 'Outside budget so far ' + usd(k.outside)));
+if (!recent.length) root.appendChild(el('p', 'md-empty', 'Nothing yet.'));
+else { var c = el('div', 'card'); recent.forEach(function (r) { c.appendChild(kmRow(r, true)); }); root.appendChild(c); }
+});
+}
+/* ---------- The older kid's own school page (Nov 29): Classroom, his calendar, his email. His link only. ---------- */
+function svOn() { return !!(state.data && state.data.schoolViewApi); }
+state.sv = { data: null, loading: false, tab: 'hw' };
+function loadSchoolView() {
+if (!svOn() || state.sv.loading) return; state.sv.loading = true;
+run('getSchoolView', [], function (r) { state.sv.loading = false; state.sv.data = r; renderSchool(); }, function () { state.sv.loading = false; state.sv.data = { ready: false }; renderSchool(); });
+}
+function svTabs(root) {
+var seg = el('div', 'seg sv-tabs'); seg.setAttribute('role', 'tablist');
+[['hw', 'To do'], ['classes', 'Classes'], ['cal', 'Calendar'], ['mail', 'Email']].forEach(function (v) {
+var b = el('button', 'seg__btn' + (state.sv.tab === v[0] ? ' is-active' : ''), v[1]); b.type = 'button'; b.setAttribute('role', 'tab');
+b.setAttribute('aria-selected', state.sv.tab === v[0] ? 'true' : 'false');
+b.addEventListener('click', function () { state.sv.tab = v[0]; renderSchool(); if (v[0] !== 'hw') loadSchoolView(); });
+seg.appendChild(b);
+});
+root.appendChild(seg);
+}
+function svBody(root) {
+var V = state.sv.data;
+if (!V) { root.appendChild(el('p', 'sv-empty', 'Loading\u2026')); loadSchoolView(); return; }
+if (!V.ready) { root.appendChild(el('p', 'md-empty', 'Not connected yet. Your school account sends this once the school sync is updated.')); return; }
+var at = String(V.at || '').replace('T', ' ');
+var T = mdYmd(new Date());
+if (state.sv.tab === 'classes') {
+var miss = V.work.filter(function (w) { return w.state === 'missing'; }), up = V.work.filter(function (w) { return w.state === 'assigned' && w.due >= T; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+root.appendChild(makeSec('Missing', miss.length ? String(miss.length) : 'none'));
+if (miss.length) { var mc = el('div', 'card'); miss.forEach(function (w) { mc.appendChild(svWork(w, true)); }); root.appendChild(mc); }
+root.appendChild(makeSec('Coming up', up.length ? String(up.length) : 'nothing'));
+if (up.length) { var uc = el('div', 'card'); up.forEach(function (w) { uc.appendChild(svWork(w, false)); }); root.appendChild(uc); }
+root.appendChild(makeSec('Your classes', String(V.courses.length)));
+var cc = el('div', 'card'); V.courses.forEach(function (c) { var r = el('div', 'km-r'); r.appendChild(el('div', 'km-r__t', c.name)); cc.appendChild(r); }); root.appendChild(cc);
+} else if (state.sv.tab === 'cal') {
+var by = {}, order = [];
+V.events.forEach(function (e) { if (!by[e.date]) { by[e.date] = []; order.push(e.date); } by[e.date].push(e); });
+if (!order.length) root.appendChild(el('p', 'md-empty', 'Nothing on your school calendar this week.'));
+order.forEach(function (d) {
+root.appendChild(makeSec(d === T ? 'Today' : kmDay(d), ''));
+var c = el('div', 'card'); by[d].forEach(function (e) { var r = el('div', 'km-r'), b = el('div', 'km-r__b'); b.appendChild(el('div', 'km-r__t', e.title)); b.appendChild(el('div', 'km-r__m', [e.start ? hmShort(e.start) + (e.end ? ' to ' + hmShort(e.end) : '') : 'All day', e.where].filter(Boolean).join(' \u00b7 '))); r.appendChild(b); c.appendChild(r); });
+root.appendChild(c);
+});
+} else if (state.sv.tab === 'mail') {
+var un = V.mail.filter(function (m) { return m.unread; }).length;
+root.appendChild(makeSec('School email', un ? un + ' unread' : 'all read'));
+var c2 = el('div', 'card');
+V.mail.forEach(function (m) { var r = el('div', 'km-r' + (m.unread ? ' is-unread' : '')), b = el('div', 'km-r__b'); b.appendChild(el('div', 'km-r__t', m.subject)); b.appendChild(el('div', 'km-r__m', m.from + ' \u00b7 ' + kmDay(m.date))); r.appendChild(b); c2.appendChild(r); });
+root.appendChild(c2);
+var a = el('a', 'btn btn--ghost sv-open', 'Open Gmail'); a.href = 'https://mail.google.com/'; a.target = '_blank'; a.rel = 'noopener'; root.appendChild(a);
+}
+if (at) root.appendChild(el('p', 'sv-hint', 'Updated ' + at.slice(5, 10).replace('-', '/') + ' ' + hmShort(at.slice(11, 16)) + '. Read only.'));
+}
+function svWork(w, late) {
+var r = el(w.link ? 'a' : 'div', 'km-r'), b = el('div', 'km-r__b');
+if (w.link) { r.href = w.link; r.target = '_blank'; r.rel = 'noopener'; }
+b.appendChild(el('div', 'km-r__t', w.title)); b.appendChild(el('div', 'km-r__m', [w.course, w.due ? (late ? 'was due ' : 'due ') + kmDay(w.due) : 'no due date'].filter(Boolean).join(' \u00b7 ')));
+if (late) b.appendChild(pill('Missing', 'pill--late'));
+r.appendChild(b); return r;
+}
+/* ---------- School messages for the grown-ups (Nov 29): YHT and TAL mail, dated ones on My day ---------- */
+function smOn() { return !!(state.data && state.data.schoolMailApi); }
+state.sm = { data: null, loading: false, open: false };
+function loadSchoolMail() {
+if (!smOn() || state.sm.loading) return; state.sm.loading = true;
+run('getSchoolMail', [], function (r) { state.sm.loading = false; state.sm.data = r; renderHome(); }, function () { state.sm.loading = false; state.sm.data = { messages: [], failed: true }; });
+}
+function smRender() {
+var root = $('smRoot'); if (!root) return;
+root.textContent = '';
+if (!smOn() || state.screen !== 'home') return;
+var D = state.sm.data; if (!D) { loadSchoolMail(); return; }
+var ms = D.messages || [], un = ms.filter(function (m) { return m.unread; }).length;
+var h = el('button', 'sv-sec sv-older'); h.type = 'button'; h.setAttribute('aria-expanded', state.sm.open ? 'true' : 'false');
+h.textContent = (state.sm.open ? '\u25be ' : '\u25b8 ') + 'School messages (' + ms.length + (un ? ', ' + un + ' unread' : '') + ')';
+h.addEventListener('click', function () { state.sm.open = !state.sm.open; smRender(); });
+root.appendChild(h);
+if (!state.sm.open) return;
+var c = el('div', 'card');
+ms.forEach(function (m) {
+var r = el('a', 'km-r' + (m.unread ? ' is-unread' : '')), b = el('div', 'km-r__b'); r.href = m.link; r.target = '_blank'; r.rel = 'noopener';
+b.appendChild(el('div', 'km-r__t', m.subject));
+b.appendChild(el('div', 'km-r__m', [m.school + ' \u00b7 ' + dn(m.kid), m.from, kmDay(m.date)].join(' \u00b7 ')));
+if (m.dates && m.dates.length) b.appendChild(pill('On calendar ' + m.dates.map(kmDay).join(', '), 'pill--person'));
+r.appendChild(b); c.appendChild(r);
+});
+root.appendChild(c);
+root.appendChild(el('p', 'sv-hint', 'From YHT and TAL in the last 3 weeks. Read only; tap one to open it in Gmail.'));
+}
 function renderAll() {
 fillViewerSelect();
 applyRoleNav();
-renderSchool(); renderHome(); renderCal(); renderGrocery(); renderDinners(); renderCloset(); renderTodo(); renderBudget();
+renderSchool(); renderHome(); renderCal(); renderGrocery(); renderDinners(); renderCloset(); renderTodo(); renderBudget(); renderMoney();
 afterDataPortal();
 syncUpload();
 }
@@ -6535,7 +6870,8 @@ function () { b._wloading = false; b.openWeek = ''; navDrop('budWeek'); toast('C
 function setBudPane(p) {
 state.bud.pane = p;
 if (!$('budPane-' + p)) p = state.bud.pane = 'week';
-['week', 'history', 'amazon'].forEach(function (k) { $('budPane-' + k).hidden = k !== p; });
+['week', 'history', 'amazon', 'kids'].forEach(function (k) { $('budPane-' + k).hidden = k !== p; });
+if (p === 'kids') renderKidsBudget();
 if (p !== 'amazon') { state.amz.open = ''; navDrop('amzMonth'); } else if (!state.amz.data && !state.amz.loading) loadAmazon();
 $('budSeg').querySelectorAll('.seg__btn').forEach(function (x) { var on = x.getAttribute('data-bud') === p; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
 if (p !== 'history') { state.bud.openWeek = ''; navDrop('budWeek'); }
