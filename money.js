@@ -42,6 +42,45 @@
     var when = S.mode === 'month' && S.month ? mfull(S.month) : 'this period';
     return 'Not enough bank data for ' + when + '. Your bank feeds start in late September.';
   }
+  function completeWindow() {
+    var cw = S.data && S.data.completeWindow;
+    return (cw && cw[0] && cw[1]) ? cw : null;
+  }
+  function dayBefore(iso) {
+    var d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+  function compareLabel() {
+    return (S.data && S.data.completeWindowLabel) || 'October and November 2026, when Citi and TD checking are both in the feed';
+  }
+  function usesCompareWindow() {
+    return S.mode === 'year' && !!completeWindow();
+  }
+  function comparePicture() {
+    var cw = completeWindow();
+    if (usesCompareWindow()) return picture(cw[0], cw[1]);
+    return picture();
+  }
+  function earlierCardSpend() {
+    var cw = completeWindow();
+    if (!cw || !S.data) return 0;
+    var start = S.data.window[0], end = dayBefore(cw[0]);
+    var cards = { 'Chase 3071': 1, 'Amex 4005': 1 };
+    var spend = 0, refunds = 0;
+    S.data.tx.forEach(function (t) {
+      if (!t.account || !cards[t.account]) return;
+      if (t.date < start || t.date > end) return;
+      if (t.kind === 'spend') spend += t.amt;
+      if (t.kind === 'refund') refunds += t.amt;
+    });
+    return spend - refunds;
+  }
+  function shortCompareLabel() {
+    var cw = completeWindow();
+    if (!cw) return plabel();
+    return mfull(cw[0].slice(0, 7)) + ' and ' + mfull(cw[1].slice(0, 7)) + ' ' + cw[1].slice(0, 4);
+  }
   function kpis(items) {
     var g = el('div', 'mo-kpis');
     items.forEach(function (it) {
@@ -333,20 +372,29 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
   function openCat(n) { S.more = false; S.cat = n; S.tabBeforeCat = S.tab; render(); window.scrollTo(0, 0); }
 
   function overview(root) {
-    var P = picture();
-    var ready = incomeReady(P);
+    var compare = usesCompareWindow();
+    var P = compare ? comparePicture() : picture();
+    var ready = compare ? (P.income >= 1) : incomeReady(P);
+    var earlier = compare ? earlierCardSpend() : 0;
+    var planAmt = sum(S.data.planBills, function (b) { return b.monthly * P.months; });
     var hero = el('div', 'mo-card ' + (ready ? 'mo-hero' : 'mo-hero mo-hero--calm'));
     hero.appendChild(el('div', 'mo-h', UNACC_NAME));
     if (ready) {
       var pctx = pctText(P.unacc, P.income);
       if (pctx) hero.appendChild(el('div', 'mo-big', pctx));
-      hero.appendChild(el('p', 'mo-line', $$(P.unacc) + ' of ' + $$(P.income) + ' in, ' + plabel()));
-      hero.appendChild(kpis([
-        { v: $$(P.income), l: 'Money in' },
-        { v: $$(P.out), l: 'Spent' },
-        { v: $$(P.unsorted), l: 'Not sorted yet', tone: P.unsorted ? 'warn' : '' },
-        { v: $$(P.gap), l: 'In, with no known place' }
-      ]));
+      var period = compare ? shortCompareLabel() : plabel();
+      hero.appendChild(el('p', 'mo-line', $$(P.unacc) + ' of ' + $$(P.income) + ' in, ' + period));
+      var items = [
+        { v: $$(P.income), l: 'Money in' + (compare ? ', when both feeds exist' : '') },
+        { v: $$(P.out), l: 'Spent' + (compare ? ', same months' : '') },
+        { v: $$(P.unsorted), l: 'Not sorted yet', tone: P.unsorted ? 'warn' : '' }
+      ];
+      if (P.over) items.push({ v: $$(P.over), l: 'Spent more than money in', tone: 'warn' });
+      else items.push({ v: $$(P.gap), l: 'In, with no known place' });
+      hero.appendChild(kpis(items));
+      if (compare && earlier >= 1) {
+        hero.appendChild(el('p', 'mo-line', $$(earlier) + ' went out on the Chase and Amex cards from December 2025 through September 2026. Paychecks for those months are not in the feed, so they are left out of the comparison above.'));
+      }
     } else {
       hero.appendChild(el('p', 'mo-line', noFeedMessage()));
       hero.appendChild(kpis([
@@ -359,28 +407,24 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
       sb.addEventListener('click', function () { openCat('Not sorted yet'); }); hero.appendChild(sb);
     }
     hero.appendChild(disclosure('Why?', function (panel) {
-      if (ready && P.over) panel.appendChild(el('p', 'mo-note', 'Known spending is ' + $$(P.over) + ' more than visible money in.'));
-      panel.appendChild(el('p', 'mo-note', 'Money in is real deposits from the bank feed, not an estimate. Citi checking history starts Oct 1, 2026, and TD checking starts Sep 28, 2026.'));
-      if (S.mode === 'year' || (S.mode === 'month' && S.month < INCOME_FEED_FROM)) {
-        panel.appendChild(el('p', 'mo-note', 'Earlier paychecks are not here, so a whole-year comparison of money in vs money out is incomplete.'));
+      if (compare) {
+        panel.appendChild(el('p', 'mo-note', 'Money in and spent are compared only for ' + shortCompareLabel() + ', when Citi and TD checking and the cards all have feeds. Citi history starts Oct 1, 2026, and TD checking starts Sep 28, 2026.'));
+        if (planAmt) panel.appendChild(el('p', 'mo-note', 'Spent in those months includes ' + $$(planAmt) + ' from the plan for student loans, Rogue insurance, and allowances, which are not in the linked bank lines.'));
+        if (earlier >= 1) panel.appendChild(el('p', 'mo-note', 'Card spending from December 2025 through September 2026 is ' + $$(earlier) + '. It is not included in the spent figure above, because there is no paycheck history for those months to compare it with.'));
+      } else {
+        panel.appendChild(el('p', 'mo-note', 'Money in is real deposits from the bank feed, not an estimate. Citi checking history starts Oct 1, 2026, and TD checking starts Sep 28, 2026.'));
       }
-      var cw = S.data.completeWindow;
-      if (cw && S.mode === 'year') {
-        var Q = picture(cw[0], cw[1]);
-        var qp = pctText(Q.unacc, Q.income);
-        var line = (S.data.completeWindowLabel || 'October and November') + '. Money in ' + $$(Q.income) + '. Spent ' + $$(Q.out) + '. Unaccounted for ' + $$(Q.unacc);
-        if (qp) line += ' (' + qp + ' of money in)';
-        line += '.';
-        panel.appendChild(el('p', 'mo-note', line));
-      }
+      if (ready && P.over) panel.appendChild(el('p', 'mo-note', 'Known spending is ' + $$(P.over) + ' more than visible money in in this period.'));
+      panel.appendChild(el('p', 'mo-note', 'Payments from a bank toward a card, and transfers between your own accounts, are not counted as spending.'));
       panel.appendChild(el('p', 'mo-note', 'To fill the gap: sort unknown charges, link any other cards or banks that are yours, and add cash you spend.'));
     }));
     root.appendChild(hero);
 
     var card = el('div', 'mo-card');
     card.appendChild(el('div', 'mo-h', 'Where it went'));
-    var items = sorted(P.cats).map(function (x, i) { return { n: x[0], v: x[1], c: colorFor(x[0], i) }; });
-    var top = items.slice(0, 5), rest = items.slice(5), rv = sum(rest, function (x) { return x.v; });
+    if (compare) card.appendChild(el('p', 'mo-line', shortCompareLabel()));
+    var donutItems = sorted(P.cats).map(function (x, i) { return { n: x[0], v: x[1], c: colorFor(x[0], i) }; });
+    var top = donutItems.slice(0, 5), rest = donutItems.slice(5), rv = sum(rest, function (x) { return x.v; });
     if (rv > 0) top.push({ n: 'Everything else', v: rv, c: '#9aa4b0', sub: rest.length + ' smaller categories' });
     if (P.unacc && ready) top.unshift({ n: UNACC_NAME, v: P.unacc, c: UNACC });
     var tot = Math.max(ready ? P.income : 0, P.out, sum(top, function (x) { return x.v; }), 1);
@@ -520,12 +564,15 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
       var bank = sum(vals);
       var bi = vals.indexOf(Math.max.apply(null, vals)), lo = vals.indexOf(Math.min.apply(null, vals));
       var yearItems = [
-        { v: $$(bank), l: 'Spent on linked accounts' },
+        { v: $$(bank), l: 'Spent on linked accounts, 12 months' },
         { v: $$(bank / Math.max(1, ms.length)), l: 'Average a month' },
         { v: $$(vals[bi]), l: 'Biggest: ' + mlabel(ms[bi], true) },
         { v: $$(vals[lo]), l: 'Smallest: ' + mlabel(ms[lo], true) }
       ];
-      if (incomeReady(yearP)) yearItems.push({ v: $$(yearP.income), l: 'Money in (from Oct)' });
+      if (completeWindow()) {
+        var Q = comparePicture();
+        yearItems.push({ v: $$(Q.income), l: 'Money in, Oct and Nov only' });
+      }
       c1.appendChild(kpis(yearItems));
     }
     c1.appendChild(bars(vals, ms.map(function (m) { return mlabel(m); }).map(function (x) { return x.slice(0, 3); }), sel, function (i) { S.mode = 'month'; S.month = ms[i]; render(); }));
@@ -567,15 +614,16 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
     var ts = sorted(st);
     var charges = S.data.tx.filter(function (t) { return t.kind === 'spend' && inPeriod(t.date); }).length;
     var c = el('div', 'mo-card'); c.appendChild(el('div', 'mo-h', 'Your year'));
-    var incLabel = incomeReady(P) ? $$(P.income) : 'Not enough data';
-    var unaccLabel = incomeReady(P) ? $$(P.unacc) : 'Not enough data';
+    var Q = completeWindow() ? comparePicture() : P;
+    var incLabel = (Q.income >= 1) ? $$(Q.income) : 'Not enough data';
+    var unaccLabel = (Q.income >= 1) ? $$(Q.unacc) : 'Not enough data';
     var g = el('div', 'mo-ys');
-    [[$$(bank), 'Spent on linked accounts'], [$$(bank / ms.length), 'Average a month (linked accounts)'], [$$(vals[bi]), 'Biggest month: ' + mlabel(ms[bi], true)], [$$(vals[lo]), 'Smallest month: ' + mlabel(ms[lo], true)],
-     [cats[0][0], 'Top category: ' + $$(cats[0][1])], [ts[0][0], 'Top store: ' + $$(ts[0][1])], [String(charges), 'Charges'], [incLabel, 'Visible money in'], [$$(P.refunds), 'Refunds back'], [unaccLabel, 'Unaccounted for']]
+    [[$$(bank), 'Spent on linked accounts, 12 months'], [$$(bank / ms.length), 'Average a month (linked accounts)'], [$$(vals[bi]), 'Biggest month: ' + mlabel(ms[bi], true)], [$$(vals[lo]), 'Smallest month: ' + mlabel(ms[lo], true)],
+     [cats[0][0], 'Top category: ' + $$(cats[0][1])], [ts[0][0], 'Top store: ' + $$(ts[0][1])], [String(charges), 'Charges, 12 months'], [incLabel, 'Money in, Oct and Nov only'], [$$(P.refunds), 'Refunds back, 12 months'], [unaccLabel, 'Unaccounted for, Oct and Nov']]
       .forEach(function (x) { var d = el('div'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); g.appendChild(d); });
     c.appendChild(g);
     c.appendChild(disclosure('Details', function (panel) {
-      panel.appendChild(el('p', 'mo-note', 'Dec 2025 to Nov 2026, across every linked account. Visible money in only covers paychecks from Oct 2026 on. Top category includes leftover plan lines if they are large.'));
+      panel.appendChild(el('p', 'mo-note', 'Spending figures are December 2025 to November 2026 across every linked account. Money in and unaccounted for are only October and November 2026, when checking feeds exist. Top category includes leftover plan lines if they are large.'));
     }));
     root.appendChild(c);
   }
