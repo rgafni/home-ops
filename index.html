@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-B4UpSqzs12PnbdYA4U8Rh1Y+Qy+C2v7Koo4Hc/aXgkg=' 'sha256-wa+AduYcWrg+F2ifzr4zGsep8ZcHOGqmd7ahMoJphCM=' 'sha256-Cbn6kM7CYFOQ2hfBrpKF/Sij8mZG34XRRoLWv9a9eoE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-B4UpSqzs12PnbdYA4U8Rh1Y+Qy+C2v7Koo4Hc/aXgkg=' 'sha256-wa+AduYcWrg+F2ifzr4zGsep8ZcHOGqmd7ahMoJphCM=' 'sha256-H02HeDjsM5Y7U07fxUza+SUTXFaRNWTCrnRNfOFptTQ='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Gafni House">
 <script src="config.js"></script>
 <script src="auth.js"></script>
+<script src="money.js"></script>
 <script src="install.js" data-name="Gafni House" data-ns="homeops" data-token-key="homeops.k"></script>
 <link rel="stylesheet" href="install.css">
 <style>
@@ -76,7 +77,7 @@ font-size: 1.05rem; border-radius: 50%; }
 .gc-flag{display:inline-flex;vertical-align:-1px;margin-right:3px}.gc-flag svg{width:10px;height:10px;fill:currentColor}
 .gc-ev.is-def{opacity:.8}
 .nav:has(#calNavBtn:not([hidden])) .nav__item{font-size:.6875rem;letter-spacing:-.01em}
-.nav:has(#schoolNavBtn:not([hidden])) .nav__item{font-size:.625rem;letter-spacing:-.02em}.nav:has(#schoolNavBtn:not([hidden])) .nav__pill{max-width:44px}
+.nav:has(#schoolNavBtn:not([hidden])) .nav__item{font-size:.625rem;letter-spacing:-.02em}.nav:has(#schoolNavBtn:not([hidden])) .nav__pill{max-width:44px}.mo-jump{display:inline-flex;align-items:center;min-height:44px;margin:8px 0 0;padding:0 2px;border:0;background:none;color:var(--accent-dark);font:800 .875rem var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.mo-foot{scroll-margin-top:84px}
 .sv-qa{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 6px 0 14px;border:1.5px solid var(--line-strong,#D3D9E2);border-radius:16px;background:var(--paper)}
 .sv-qa input:focus,.sv-qa input:focus-visible{outline:none;box-shadow:none}.sv-qa:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(38,92,218,.2)}.sv-qa input{flex:1;min-width:0;height:52px;border:0;background:none;font:inherit;font-size:1.0625rem;font-weight:600;color:var(--ink);outline:none}
 .sv-qa button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center}.sv-qa button:disabled{background:var(--surface);color:var(--faint,#8A94A6)}
@@ -1534,11 +1535,9 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 </div>
 <div class="upl-recent" data-upl="dinners"></div>
 </section>
-<!-- CLOSET -->
-<section class="screen" id="screen-closet" hidden>
-<div class="chips" role="tablist" aria-label="People" id="personChips"></div>
-<div id="closetBody"></div>
-<div class="upl-recent" data-upl="closet"></div>
+<!-- MONEY (grown-ups only; pages/money.js. The money server refuses kid links with 401) -->
+<section class="screen" id="screen-finance" hidden>
+<div id="finRoot"></div>
 </section>
 <!-- TO-DO (v2: one input, one row per to-do) -->
 <section class="screen" id="screen-todo" hidden>
@@ -1593,9 +1592,9 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 <button type="button" class="nav__item" data-screen="me" id="meNavBtn" hidden><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>Work</button>
 <button type="button" class="nav__item" data-screen="grocery"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>Grocery<span class="nav__badge" id="openBadge" hidden></span></button>
 <button type="button" class="nav__item" data-screen="dinners"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>Dinners</button>
-<button type="button" class="nav__item" data-screen="closet" id="closetNavBtn"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>Closet</button>
+<button type="button" class="nav__item" data-screen="finance" id="financeNavBtn" hidden><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>Money</button>
 <button type="button" class="nav__item" data-screen="money" id="moneyNavBtn" hidden><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Budget</button>
-<button type="button" class="nav__item" data-screen="todo"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>To-do<span class="nav__badge" id="todoBadge" hidden></span></button>
+<button type="button" class="nav__item" data-screen="todo" id="todoNavBtn"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>To-do<span class="nav__badge" id="todoBadge" hidden></span></button>
 <button type="button" class="nav__item" data-screen="budget" id="budgetNavBtn"><span class="nav__pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Budget</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1695,7 +1694,7 @@ window.__bootShow('Couldn\u2019t load', String((e && e.reason && e.reason.messag
 </div>
 <script>
 (function () {
-var SCREENS = ['school', 'home', 'cal', 'me', 'grocery', 'dinners', 'closet', 'money', 'todo', 'budget'];
+var SCREENS = ['school', 'home', 'cal', 'me', 'grocery', 'dinners', 'finance', 'money', 'todo', 'budget'];
 var DAY_NAMES = {
 Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday',
 Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday'
@@ -1713,47 +1712,8 @@ var STORE_LABELS = {};
 STORE_ORDER.forEach(function (s) { STORE_LABELS[s.toLowerCase()] = s; });
 var STORE_ALIASES = { 'gourmet platter': 'Gourmet Glatt', 'i & d': 'I&D', 'i and d': 'I&D', 'i&d supermarket': 'I&D', 'i & d supermarket': 'I&D' };
 var NO_STORE_RE = /butcher/i;   // there is no butcher store; such tags land in "Other"
-/* ---- Closet config (edit here) ----
-CLOSET_GROUPS: category tiles + the clothing types (rows) inside each.
-CLOSET_PROFILES: which tiles each profile gets, in order.
-personProfile(): which profile each person uses, sent by the server (unknown names get 'default'). */
-var CLOSET_GROUPS = {
-topsM:    { id: 'tops', title: 'Tops', icon: 'shirt', items: ['Polos', 'T-shirts', 'Hoodies', 'Sweaters', 'Shabbos shirts'] },
-bottomsM: { id: 'bottoms', title: 'Bottoms', icon: 'pants', items: ['Shorts', 'Pants', 'Sweatpants', 'Pajama pants', 'Dress pants'] },
-topsF:    { id: 'tops', title: 'Tops', icon: 'shirt', items: ['T-shirts', 'Long-sleeve tops', 'Blouses', 'Sweaters', 'Hoodies', 'Shabbos tops'] },
-bottomsF: { id: 'bottoms', title: 'Bottoms', icon: 'pants', items: ['Skirts', 'Pants', 'Shorts'] },
-topsT:    { id: 'tops', title: 'Tops', icon: 'shirt', items: ['T-shirts', 'Long-sleeve tops', 'Sweaters'] },
-bottomsT: { id: 'bottoms', title: 'Bottoms', icon: 'pants', items: ['Skirts', 'Pants', 'Leggings'] },
-dresses:  { id: 'dresses', title: 'Dresses', icon: 'dress', items: ['Dresses', 'Shabbos dresses'] },
-pajamas:  { id: 'pajamas', title: 'Pajamas', icon: 'moon', items: ['Pajamas'] },
-outer:    { id: 'outer', title: 'Outer', icon: 'umbrella', items: ['Coats / jackets', 'Rain gear', 'Hats'] },
-shoes:    { id: 'shoes', title: 'Shoes', icon: 'shoe', items: ['Shoes'] },
-basics:   { id: 'basics', title: 'Basics', icon: 'layers', items: ['Underwear', 'Socks'] },
-/* legacy (pre-v13) groups, used for anyone without a profile */
-topsOld:    { id: 'tops', title: 'Tops', icon: 'shirt', items: ['Shirts'] },
-bottomsOld: { id: 'bottoms', title: 'Bottoms', icon: 'pants', items: ['Pants', 'Dresses / skirts', 'Belts'] },
-sleepOld:   { id: 'sleep', title: 'Sleep & school', icon: 'moon', items: ['Pajamas', 'School clothes'] }
-};
-var CLOSET_PROFILES = {
-male:    ['topsM', 'bottomsM', 'outer', 'shoes', 'basics'],
-female:  ['topsF', 'bottomsF', 'dresses', 'pajamas', 'outer', 'shoes', 'basics'],
-toddler: ['topsT', 'bottomsT', 'dresses', 'pajamas', 'outer', 'shoes', 'basics'],
-'default': ['topsOld', 'bottomsOld', 'shoes', 'outer', 'sleepOld', 'basics']
-};
 function personProfile(person) { var pr = state.data && state.data.profiles; return (pr && pr[person]) || 'default'; }   // from the server (getData.profiles)
-/* Old generic items already in the sheet → which tile they show under (kept as their own row, never renamed/deleted).
-Listed in preference order; the first category the person has wins. */
-var LEGACY_ITEM_CATS = {
-'shirts': ['tops'], 'school clothes': ['tops'], 'belts': ['bottoms', 'basics'],
-'dresses / skirts': ['dresses', 'bottoms'], 'pajamas': ['pajamas', 'bottoms'],
-'leggings': ['bottoms'], 'skirts': ['bottoms', 'dresses'], 'pajama pants': ['pajamas', 'bottoms']
-};
-var LEGACY_CAT_TITLES = { 'sleep & school': ['pajamas', 'tops'], 'sleep': ['pajamas', 'tops'] };
-function closetCats(person) {
-var prof = CLOSET_PROFILES[personProfile(person)] || CLOSET_PROFILES['default'];
-return prof.map(function (k) { return CLOSET_GROUPS[k]; });
-}
-var TITLES = { school: 'School', home: 'My day', cal: 'Calendar', me: 'Work', grocery: 'Grocery', dinners: 'Dinners', closet: 'Closet', money: 'Budget', todo: 'To-do', budget: 'Budget' };
+var TITLES = { school: 'School', home: 'My day', cal: 'Calendar', me: 'Work', grocery: 'Grocery', dinners: 'Dinners', finance: 'Money', money: 'Budget', todo: 'To-do', budget: 'Budget' };
 /* Inline SVG icons (from the design mocks) */
 var P = {
 x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -2234,8 +2194,8 @@ function applyRoleNav() {
 var parent = isParent(state.viewer);
 $('budgetNavBtn').hidden = !parent;
 $('moneyNavBtn').hidden = !kmKid();                          // Nov 29: kids with an allowance get Budget in place of Closet
-$('closetNavBtn').hidden = kmKid();
-if (kmKid() && state.screen === 'closet') showScreen('money');
+$('financeNavBtn').hidden = !parent;                          // Dec 1: Money is for grown-ups only (Closet removed)
+if (!parent && state.screen === 'finance') showScreen('home');
 $('budAmzTab').hidden = !amazonViewer();
 if (!amazonViewer() && state.bud && state.bud.pane === 'amazon') setBudPane('week');
 if (!parent && state.screen === 'budget') showScreen('grocery');
@@ -2243,9 +2203,16 @@ $('meNavBtn').hidden = !portalOn();
 if (!portalOn() && state.screen === 'me') showScreen('grocery');
 $('calNavBtn').hidden = !kidCal();
 if (!kidCal() && state.screen === 'cal') showScreen('home');
-$('schoolNavBtn').hidden = !scKid();                          // v22: kid links open on School
+$('schoolNavBtn').hidden = !scKid() || moToday();             // Dec 1: the older kid's School merges into Today; other kids keep School
+$('todoNavBtn').hidden = moToday();
+var homeBtn = document.querySelector('#mainNav [data-screen="home"]');
+if (homeBtn) {
+var lab = moToday() ? 'Today' : 'My day', tn = [].filter.call(homeBtn.childNodes, function (n) { return n.nodeType === 3; })[0];
+if (tn) tn.textContent = lab; else homeBtn.appendChild(document.createTextNode(lab));
+}
 if (!scKid() && state.screen === 'school') showScreen('home');
-if (scKid() && !state._scLanded) { state._scLanded = true; showScreen('school'); }
+if (moToday() && (state.screen === 'school' || state.screen === 'todo')) showScreen('home');
+if (scKid() && !state._scLanded) { state._scLanded = true; showScreen(moToday() ? 'home' : 'school'); }
 $('refreshBtn').hidden = gcKid();
 }
 function showScreen(name) {
@@ -2254,8 +2221,9 @@ if (name === 'budget' && !isParent(state.viewer)) name = 'grocery';
 if (name === 'me' && !portalOn()) name = 'grocery';
 if (name === 'cal' && !kidCal()) name = 'home';
 if (name === 'school' && !scKid()) name = 'home';
+if (moToday() && (name === 'school' || name === 'todo')) name = 'home';
 if (name === 'money' && !kmKid()) name = 'home';
-if (name === 'closet' && kmKid()) name = 'money';
+if (name === 'finance' && !isParent(state.viewer)) name = 'home';
 state.screen = name;
 closeAllMore();
 navCloseAll();
@@ -2267,11 +2235,12 @@ var on = b.getAttribute('data-screen') === name;
 b.classList.toggle('is-active', on);
 if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
 });
-$('title').textContent = TITLES[name];
+$('title').textContent = (name === 'home' && moToday()) ? 'Today' : TITLES[name];
 window.scrollTo(0, 0);
 if (name === 'cal') renderCal();
+if (name === 'finance' && isParent(state.viewer) && window.HOMEOPS_MONEY) window.HOMEOPS_MONEY.show($('finRoot'));
 if (name === 'money') { loadMoney(true); renderMoney(); }
-if (name === 'home') smRender();
+if (name === 'home') { smRender(); if (moToday()) { loadSchool(Date.now() - (state._scAt || 0) > 60000); loadSchoolView(); } }
 if (name === 'school') { loadSchool(Date.now() - (state._scAt || 0) > 60000); renderSchool(); }
 if (name === 'budget' && state.data && isParent(state.viewer) && !state.bud.led && !state.bud._loading) loadLedger();
 if (name === 'budget' && state.amz && amazonViewer() && !state.amz.loading && (!state.amz.data || Date.now() - (state.amz.at || 0) > 60000)) loadAmazon();   // Amazon spend is never older than a minute when Budget opens
@@ -3349,7 +3318,7 @@ if (S) {
 if (!x.due || (isToday ? x.due > ymd : x.due !== ymd)) return;
 if (x.done && x.due !== ymd) return;
 add({ kind: 'sc', time: x.time || '', title: x.title, sub: [x.cls, SC_LABEL[x.kind] || x.kind, x.due < ymd ? 'Was due ' + dayTitle(x.due) : ''].filter(Boolean).join(', '),
-topic: 'School', doable: true, done: !!x.done, big: !!SC_BIG[x.kind], tap: function () { scToggle(x); } });
+topic: 'School', doable: true, done: !!x.done, big: !!SC_BIG[x.kind], tap: function () { scDone(x); } });
 });
 ((state.sm && state.sm.data && state.sm.data.messages) || []).forEach(function (m) {   // Nov 29: dated school mail on the grown-ups' day
 if ((m.dates || []).indexOf(ymd) < 0) return;
@@ -3681,11 +3650,134 @@ var lg = el('p', 'pl-legend');
 [['work', 'Work'], ['personal', 'Personal']].forEach(function (x) { var sp = el('span'), i = el('i'); i.style.background = PL_COLOR[x[0]][1]; sp.appendChild(i); sp.appendChild(document.createTextNode(x[1])); lg.appendChild(sp); });
 root.appendChild(lg);
 }
+/* ---------- Dec 1: older kid Today (School + My day + To-do). Calendar stays a tab of its own. ---------- */
+function moNm(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function moSchoolTitles() {
+var t = {};
+scItems().forEach(function (x) { if (x && x.title) t[moNm(x.title)] = 1; });
+var V = state.sv && state.sv.data;
+if (V && V.ready && V.work) V.work.forEach(function (w) { if (w && w.title) t[moNm(w.title)] = 1; });
+return t;
+}
+function moDropDup(items) {
+var t = moSchoolTitles();
+return (items || []).filter(function (i) { return i.kind !== 'td' || !t[moNm(i.title)]; });
+}
+function moAddTodo(title, due) {
+var t = { id: tdNewId(), title: title, who: state.viewer, from: shopMe() || state.viewer, due: due || '', dueTime: '', remind: [], type: 'family', priority: 'normal',
+notes: '', done: false, _pending: true, _ord: 1e9 + (++tdSeq) };
+state.data.todos = state.data.todos || []; state.data.todos.push(t);
+toast('Added ' + title);
+tdRun(t.id, 'addTodo', [{ id: t.id, title: t.title, who: t.who, due: t.due, dueTime: '', remind: [], priority: 'normal', type: 'family' }],
+function () { t._pending = false; saveCache(); },
+function () { state.data.todos = state.data.todos.filter(function (x) { return x !== t; }); renderHome(); toast('Couldn\u2019t add \u201c' + title + '\u201d. Try again'); });
+}
+function moDayItems(date, isToday) {
+var ymd = mdYmd(date), items = moDropDup(mdItemsFor(date, isToday));
+if (isToday) items = items.filter(function (i) { return i.kind !== 'sc' || !scItems().some(function (x) { return x.title === i.title && x.due && x.due < ymd && !x.done; }); });
+var V = state.sv && state.sv.data;
+if (V && V.ready && V.events) {
+V.events.forEach(function (e) {
+if (e.date !== ymd) return;
+if (items.some(function (i) { return moNm(i.title) === moNm(e.title); })) return;
+items.push({ kind: 'ev', time: e.start || '', title: e.title, sub: [e.start ? hmShort(e.start) + (e.end ? ' to ' + hmShort(e.end) : '') : 'All day', e.where, 'School calendar'].filter(Boolean).join(' \u00b7 '), topic: 'Calendar', doable: false, done: false });
+});
+}
+items.sort(function (a, b) { var x = mdKey(a), y = mdKey(b); return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y); });
+return items;
+}
+function renderMoToday(root) {
+state.sc = state.sc || { text: '', due: '', test: null, pick: false, open: '', addList: '' };
+if (!state.school) loadSchool(true);
+var today = mdToday(), T = mdYmd(today);
+var jump = el('button', 'mo-jump', 'Jump to classes and email'); jump.type = 'button';
+jump.addEventListener('click', function () { var n = $('moSchool'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+root.appendChild(jump);
+var todayItems = moDayItems(today, true);
+var now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+var next = todayItems.filter(function (i) { return !i.done && mdMins(i.time) >= nowM; })[0] || todayItems.filter(function (i) { return !i.done; })[0];
+if (next) root.appendChild(el('p', 'md-next', 'Next: ' + next.title + (next.time ? ', ' + hmLabel(next.time) : '')));
+var keep = document.activeElement && document.activeElement.id === 'scQuick';
+scQuick(root, today, true);
+if (keep || state.sc.refocus) { state.sc.refocus = false; var q = $('scQuick'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
+var miss = scItems().filter(function (x) { return !x.done && x.due && x.due < T; });
+var V = state.sv && state.sv.data, seen = {};
+miss.forEach(function (x) { seen[moNm(x.title)] = 1; });
+if (V && V.ready && V.work) V.work.forEach(function (w) {
+if (w.state !== 'missing' || seen[moNm(w.title)]) return;
+miss.push({ title: w.title, cls: w.course, due: w.due, kind: 'Homework', done: false, _sv: w });
+seen[moNm(w.title)] = 1;
+});
+if (miss.length) {
+var cut = mdYmd(scAdd(today, -14)), recent = miss.filter(function (x) { return x.due >= cut; }), older = miss.filter(function (x) { return x.due < cut; });
+var own = function (xs) { return xs.filter(function (x) { return x.id && !x._sv; }); };
+var onlySv = function (xs) { return xs.filter(function (x) { return x._sv; }); };
+if (recent.length) {
+root.appendChild(el('div', 'sv-sec sv-late', 'Missing'));
+if (own(recent).length) root.appendChild(scCard(own(recent), function (x) { return 'Was due ' + scDayLab(x.due, today); }));
+if (onlySv(recent).length) { var mc = el('div', 'card'); onlySv(recent).forEach(function (x) { mc.appendChild(svWork(x._sv, true)); }); root.appendChild(mc); }
+if (own(recent).length) root.appendChild(el('p', 'sv-hint', 'If you already handed these in, tick them so they go away.'));
+}
+if (older.length) {
+var ob = el('button', 'sv-sec sv-older'); ob.type = 'button'; ob.setAttribute('aria-expanded', state.sc.older ? 'true' : 'false');
+ob.textContent = (state.sc.older ? '▾ ' : '▸ ') + 'Older than 2 weeks, not ticked (' + older.length + ')';
+ob.addEventListener('click', function () { state.sc.older = !state.sc.older; renderHome(); });
+root.appendChild(ob);
+if (state.sc.older) {
+if (own(older).length) root.appendChild(scCard(own(older), function (x) { return scDayLab(x.due, today); }));
+if (onlySv(older).length) { var oc = el('div', 'card'); onlySv(older).forEach(function (x) { oc.appendChild(svWork(x._sv, true)); }); root.appendChild(oc); }
+}
+}
+}
+if (todayItems.length) mdGroup(root, 'Today', String(todayItems.length), todayItems, true);
+else if (!miss.length) root.appendChild(el('p', 'md-empty', 'Nothing left for today.'));
+var later = [];
+for (var i = 1; i <= 14; i++) {
+var dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+var items = moDayItems(dt, false).filter(function (it) { return !it.recurring; });
+if (!items.length) continue;
+if (i <= 7) mdGroup(root, (i === 1 ? 'Tomorrow, ' : '') + dayTitle(mdYmd(dt)), String(items.length), items, true);
+else later = later.concat(items.map(function (it) { it._later = mdYmd(dt); return it; }));
+}
+var more = scItems().filter(function (x) { return !x.done && x.due && x.due > mdYmd(scAdd(today, 7)); });
+more.forEach(function (x) {
+if (later.some(function (i) { return moNm(i.title) === moNm(x.title); })) return;
+later.push({ kind: 'sc', time: x.time || '', title: x.title, sub: [x.cls, SC_LABEL[x.kind] || x.kind, dayTitle(x.due)].filter(Boolean).join(', '),
+topic: 'School', doable: true, done: false, big: !!SC_BIG[x.kind], tap: function () { scDone(x); }, _later: x.due });
+});
+if (later.length) {
+later.sort(function (a, b) { return (a._later || '') < (b._later || '') ? -1 : 1; });
+mdGroup(root, 'Later', String(later.length), later, true);
+}
+var foot = el('div', 'mo-foot'); foot.id = 'moSchool'; root.appendChild(foot);
+if (!V) { foot.appendChild(el('p', 'sv-empty', 'Loading\u2026')); loadSchoolView(); }
+else if (!V.ready) {
+foot.appendChild(makeSec('Your classes', ''));
+foot.appendChild(el('p', 'md-empty', 'Not connected yet. Your school account sends this once the school sync is updated.'));
+foot.appendChild(makeSec('School email', ''));
+foot.appendChild(el('p', 'md-empty', 'Not connected yet. Your school account sends this once the school sync is updated.'));
+} else {
+foot.appendChild(makeSec('Your classes', String((V.courses || []).length)));
+var cc = el('div', 'card'); (V.courses || []).forEach(function (c) { var r = el('div', 'km-r'); r.appendChild(el('div', 'km-r__t', c.name)); cc.appendChild(r); });
+if (!(V.courses || []).length) foot.appendChild(el('p', 'md-empty', 'No classes yet.')); else foot.appendChild(cc);
+var un = (V.mail || []).filter(function (m) { return m.unread; }).length;
+foot.appendChild(makeSec('School email', un ? un + ' unread' : ((V.mail || []).length ? 'all read' : '')));
+if (!(V.mail || []).length) foot.appendChild(el('p', 'md-empty', 'No school email yet.'));
+else {
+var c2 = el('div', 'card');
+V.mail.forEach(function (m) { var r = el('div', 'km-r' + (m.unread ? ' is-unread' : '')), b = el('div', 'km-r__b'); b.appendChild(el('div', 'km-r__t', m.subject)); b.appendChild(el('div', 'km-r__m', m.from + ' \u00b7 ' + kmDay(m.date))); r.appendChild(b); c2.appendChild(r); });
+foot.appendChild(c2);
+var a = el('a', 'btn btn--ghost sv-open', 'Open Gmail'); a.href = 'https://mail.google.com/'; a.target = '_blank'; a.rel = 'noopener'; foot.appendChild(a);
+}
+if (V.at) foot.appendChild(el('p', 'sv-hint', 'Updated ' + String(V.at).replace('T', ' ').slice(5, 16) + '. Email is read only.'));
+}
+}
 function renderHome() {
 var root = $('homeRoot'); if (!root) return;
 root.textContent = '';
 if (!state.data) return;
 callsCard(); smRender();   // Nov 29: school messages card sits under My day (own root, grown-ups only)
+if (moToday()) { renderMoToday(root); return; }   // Dec 1: older kid — School + My day + To-do in one Today; Calendar stays its own tab
 if (plOn()) { plRender(root, 'plan'); return; }   // v19: the portal person's My day is the Plan view
 var today = mdToday(), items = mdItemsFor(today, true), soon = mdComing(today);
 var doable = items.filter(function (i) { return i.doable; }), done = doable.filter(function (i) { return i.done; }).length;
@@ -3957,7 +4049,7 @@ var m = el('span', 'sv-m');
 if (x.cls) m.appendChild(el('span', 'sv-cls', x.cls));
 if (meta) m.appendChild(document.createTextNode(meta));
 if (m.childNodes.length) b.appendChild(m);
-b.addEventListener('click', function () { state.sc.open = state.sc.open === x.id ? '' : x.id; renderSchool(); });
+b.addEventListener('click', function () { if (!x.id || x._sv) return; state.sc.open = state.sc.open === x.id ? '' : x.id; if (moToday()) renderHome(); else renderSchool(); });
 r.appendChild(c); r.appendChild(b);
 if (state.sc.open === x.id) { var d = el('button', 'sv-del', 'Delete'); d.type = 'button'; d.addEventListener('click', function () { scDelete(x); }); r.appendChild(d); }
 else { var t = scTag(x.kind); if (t) r.appendChild(t); }
@@ -3965,11 +4057,11 @@ return r;
 }
 function scCard(list, metaFn) { var c = el('div', 'card sv-card'); list.forEach(function (x) { c.appendChild(scRow(x, metaFn ? metaFn(x) : '')); }); return c; }
 /* One box adds an item. Typing "math test fri" fills the options below it; tap an option to change it. */
-function scQuick(root, today) {
+function scQuick(root, today, todayBox) {
 var S = state.sc, f = el('form', 'sv-qa'); f.setAttribute('autocomplete', 'off');
-var inp = el('input'); inp.id = 'scQuick'; inp.type = 'text'; inp.enterKeyHint = 'done'; inp.maxLength = 120;
-inp.placeholder = 'Add homework or a test';
-inp.setAttribute('aria-label', 'Add homework or a test'); inp.value = S.text || '';
+var inp = el('input'); inp.id = (todayBox || !moToday()) ? 'scQuick' : 'scQuickHidden'; inp.type = 'text'; inp.enterKeyHint = 'done'; inp.maxLength = 120;
+inp.placeholder = todayBox ? 'Add homework or a to-do' : 'Add homework or a test';
+inp.setAttribute('aria-label', inp.placeholder); inp.value = S.text || '';
 var go = el('button'); go.type = 'submit'; go.innerHTML = svg('plus'); go.setAttribute('aria-label', 'Add'); go.disabled = !S.text.trim();
 f.appendChild(inp); f.appendChild(go); root.appendChild(f);
 var pv = el('div'); root.appendChild(pv);
@@ -4000,8 +4092,15 @@ di.addEventListener('change', function () { if (/^\d{4}-\d{2}-\d{2}$/.test(di.va
 box.appendChild(di);
 }
 var r2 = el('div', 'sv-orow'), big = !!SC_BIG[p.kind];
+if (todayBox) {
+r2.appendChild(el('span', 'sv-olab', 'Add as'));
+r2.appendChild(chip('Homework', !S.asTodo && !big, function () { S.asTodo = false; S.test = false; paint(); }));
+r2.appendChild(chip('Test or quiz', !S.asTodo && big, function () { S.asTodo = false; S.test = true; paint(); }));
+r2.appendChild(chip('To-do', !!S.asTodo, function () { S.asTodo = !S.asTodo; if (S.asTodo) S.test = false; paint(); }));
+} else {
 r2.appendChild(el('span', 'sv-olab', 'Is it a test?'));
 r2.appendChild(chip('Yes, test or quiz', big, function () { S.test = !big; paint(); }));
+}
 box.appendChild(r2);
 pv.appendChild(box);
 }
@@ -4009,10 +4108,16 @@ inp.addEventListener('input', function () { S.text = inp.value; paint(); });
 f.addEventListener('submit', function (e) {
 e.preventDefault();
 var p = cur(); if (!S.text.trim() || !p.title) { inp.focus(); return; }
+if (todayBox && S.asTodo) {
+moAddTodo(p.title, S.due || '');
+S.text = ''; S.due = ''; S.test = null; S.pick = false; S.asTodo = false; S.refocus = true; renderHome();
+return;
+}
 if (!state.school) state.school = { items: [], checklists: [] };
 scSync('schoolSave', [{ id: 'sc-' + sqRand(5), kind: p.kind, cls: p.cls, title: p.title, due: mdYmd(p.due), time: '', done: false }]);
 toast('Added ' + p.title);
-S.text = ''; S.due = ''; S.test = null; S.pick = false; S.refocus = true; renderSchool();
+S.text = ''; S.due = ''; S.test = null; S.pick = false; S.asTodo = false; S.refocus = true;
+if (todayBox) renderHome(); else renderSchool();
 });
 paint();
 }
@@ -4209,242 +4314,6 @@ renderDinners();
 var my = showUndo('Cleared this week');
 serverDelete('clearMealsWeek', [], my);
 });
-}
-/* ---------- Closet ---------- */
-function closetByItem() {
-var c = (state.data.closet && state.data.closet[state.person]) || { items: [] };
-var byItem = {};
-(c.items || []).forEach(function (it) { byItem[String(it.item).toLowerCase()] = it; });
-return byItem;
-}
-/* Which tile id a stored clothing record belongs to for this person. */
-function recordCatId(rec, cats) {
-var low = String(rec.item || '').toLowerCase();
-var ids = cats.map(function (c) { return c.id; });
-for (var i = 0; i < cats.length; i++) {
-if (cats[i].items.some(function (n) { return n.toLowerCase() === low; })) return cats[i].id;
-}
-var catLow = String(rec.category || '').toLowerCase();
-for (var k = 0; k < cats.length; k++) if (cats[k].title.toLowerCase() === catLow) return cats[k].id;
-var pref = LEGACY_ITEM_CATS[low] || LEGACY_CAT_TITLES[catLow] || [];
-for (var m = 0; m < pref.length; m++) if (ids.indexOf(pref[m]) >= 0) return pref[m];
-return 'other';
-}
-function personRecords() {
-return ((state.data.closet && state.data.closet[state.person]) || {}).items || [];
-}
-/* Tiles for the current person, plus an "Other" tile only when old rows don't fit anywhere. */
-function personCats() {
-var cats = closetCats(state.person).slice();
-var stray = personRecords().filter(function (r) { return recordCatId(r, cats) === 'other'; });
-if (stray.length) cats.push({ id: 'other', title: 'Other', icon: 'tag', items: [] });
-return cats;
-}
-function catItemNames(cat) {
-var cats = closetCats(state.person);
-var names = cat.items.slice();
-personRecords().forEach(function (it) {
-var low = String(it.item).toLowerCase();
-if (recordCatId(it, cats) === cat.id && !names.some(function (n) { return n.toLowerCase() === low; })) {
-names.push(it.item);
-}
-});
-return names;
-}
-function countsFor(names, byItem) {
-var have = 0, need = 0;
-names.forEach(function (n) {
-var e = byItem[n.toLowerCase()];
-if (!e) return;
-if (e.type === 'Need') need++; else if (e.type === 'Have') have++;
-});
-return { have: have, need: need };
-}
-function renderCloset() {
-var people = peopleList();
-if (people.indexOf(state.person) < 0) state.person = people[0] || '';
-var chips = $('personChips');
-chips.innerHTML = '';
-people.forEach(function (p) {
-var on = p === state.person;
-var b = el('button', 'chip' + (on ? ' is-active' : ''), dn(p));
-b.type = 'button';
-b.setAttribute('role', 'tab');
-b.setAttribute('aria-selected', on ? 'true' : 'false');
-b.addEventListener('click', function () { state.person = p; state.closetCat = null; navDrop('closetCat'); renderCloset(); });
-chips.appendChild(b);
-});
-var byItem = closetByItem();
-var body = $('closetBody');
-body.innerHTML = '';
-var cat = null;
-var cats = personCats();
-cats.forEach(function (c) { if (c.id === state.closetCat) cat = c; });
-if (!cat) {
-state.closetCat = null;
-var totalNeed = 0;
-cats.forEach(function (c) { totalNeed += countsFor(catItemNames(c), byItem).need; });
-body.appendChild(makeSec(dn(state.person) + '\u2019s closet', totalNeed ? totalNeed + ' to buy' : ''));
-var grid = el('div', 'cats');
-cats.forEach(function (c) {
-var names = catItemNames(c);
-var counts = countsFor(names, byItem);
-var b = el('button', 'cat');
-b.type = 'button';
-var top = el('div', 'cat__top');
-var ic = el('span', 'cat__icon');
-ic.innerHTML = svg(c.icon);
-top.appendChild(ic);
-if (counts.need) top.appendChild(pill(counts.need + ' need', 'pill--strong'));
-else if (counts.have && counts.have >= names.length) top.appendChild(pill('All set', '', 'check'));
-b.appendChild(top);
-var txt = el('div');
-txt.appendChild(el('div', 'cat__title', c.title));
-var sub = (c.items.length ? c.items : names).join(' \u00b7 ');
-if (sub.toLowerCase() !== String(c.title).toLowerCase()) txt.appendChild(el('div', 'cat__items', sub));   // v20.1: no "Shoes / Shoes"
-b.appendChild(txt);
-b.addEventListener('click', function () {
-state.closetCat = c.id; renderCloset(); window.scrollTo(0, 0);
-if (!navHas('closetCat')) navPush('closetCat', function () { state.closetCat = null; renderCloset(); window.scrollTo(0, 0); });
-});
-grid.appendChild(b);
-});
-body.appendChild(grid);
-return;
-}
-var names = catItemNames(cat);
-var counts = countsFor(names, byItem);
-var bar = el('div', 'sec sec--bar');
-var back = el('button', 'back');
-back.type = 'button';
-back.innerHTML = svg('back') + 'All';
-back.setAttribute('aria-label', 'Back to all');
-back.addEventListener('click', function () { state.closetCat = null; renderCloset(); navDrop('closetCat'); window.scrollTo(0, 0); });
-bar.appendChild(back);
-bar.appendChild(el('h2', 'sec__title', cat.title));
-bar.appendChild(el('span', 'sec__meta', counts.need ? counts.need + ' need' : ''));
-body.appendChild(bar);
-var add = el('div', 'add');
-var addIn = el('input', 'field');
-addIn.type = 'text';
-addIn.placeholder = 'Add to ' + cat.title + '\u2026';
-addIn.setAttribute('aria-label', 'Add item');
-addIn.setAttribute('enterkeyhint', 'done');
-addIn.autocomplete = 'off';
-var addB = el('button', 'btn');
-addB.type = 'button';
-addB.innerHTML = svg('plus') + 'Add';
-function addCustom() {
-var nm = (addIn.value || '').trim();
-if (!nm) { addIn.focus(); return; }
-closetSave({ person: state.person, item: nm, category: cat.title, type: 'Need' });
-addIn.value = '';
-toast(nm + ' \u00b7 Need');
-}
-addB.addEventListener('click', addCustom);
-addIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
-add.appendChild(addIn); add.appendChild(addB);
-if (cat.id === 'shoes') add = shoesForm();
-body.appendChild(add);
-var card = el('div', 'card');
-names.forEach(function (name) {
-var existing = byItem[name.toLowerCase()] || null;
-var typ = existing ? existing.type : '';
-var row = el('div', 'crow');
-var top = el('div', 'crow__top');
-top.appendChild(el('span', 'crow__name', cat.id === 'shoes' ? shoeLabel(name, existing) : name));
-var x = el('button', 'row__x' + (existing ? '' : ' is-ghost'));
-x.type = 'button';
-x.setAttribute('aria-label', 'Clear ' + name);
-x.innerHTML = svg('x');
-x.addEventListener('click', function () { if (existing) deleteClosetRow(name); });
-top.appendChild(x);
-row.appendChild(top);
-var ctrl = el('div', 'crow__ctrl');
-var seg = el('div', 'seg seg--status');
-[['Have', 'have'], ['Need', 'need']].forEach(function (pair) {
-var sb = el('button', 'seg__btn' + (typ === pair[0] ? ' is-active' : ''), pair[0]);
-sb.type = 'button';
-sb.setAttribute('data-v', pair[1]);
-sb.setAttribute('aria-pressed', typ === pair[0] ? 'true' : 'false');
-sb.addEventListener('click', function () {
-savePreset(name, typ === pair[0] ? 'Clear' : pair[0], size.value);
-});
-seg.appendChild(sb);
-});
-ctrl.appendChild(seg);
-var size = el('input', 'size');
-size.type = 'text';
-size.placeholder = 'Size';
-size.autocomplete = 'off';
-size.setAttribute('aria-label', name + ' size');
-size.value = existing ? (existing.size || '') : '';
-size.addEventListener('change', function () {
-if (!typ) return;
-savePreset(name, typ, size.value);
-});
-ctrl.appendChild(size);
-row.appendChild(ctrl);
-card.appendChild(row);
-});
-body.appendChild(card);
-}
-function deleteClosetRow(item) {
-var c = state.data.closet && state.data.closet[state.person];
-if (c && c.items) c.items = c.items.filter(function (it) { return String(it.item).toLowerCase() !== item.toLowerCase(); });
-renderCloset();
-var my = showUndo('Cleared ' + item);
-serverDelete('deleteClosetItem', [{ person: state.person, item: item }], my);
-}
-function savePreset(item, type, size) {
-closetSave({ person: state.person, item: item, category: item, type: type, size: (size || '').trim() });
-toast(type === 'Clear' ? 'Cleared' : (item + ' \u00b7 ' + type));
-}
-/* Closet saves: on screen at once (same local change the queue re-applies after a reload), then queued. */
-function closetSave(f) {
-var one = { shopping: [], todos: [], closet: state.data.closet };
-sq.list.push({ id: 'tmp', fn: 'upsertClosetItem', args: [f] }); sqOverlay(one); sq.list.pop();
-state.data.closet = one.closet;
-renderCloset();
-sync('upsertClosetItem', [f], { fail: function () { toast('Couldn\u2019t save clothing'); } });
-}
-/* Shoes (v12): Item, Size and optional Brand as separate fields, with quick size chips.
-Saved with the same upsertClosetItem call: item, size (existing column) and brand (new, additive). Old rows
-that typed the size into the name ("Sneakers size 13") are only split for display; the row is never rewritten. */
-var SHOE_SIZES = ['8', '9', '10', '11', '12', '13', '1', '2', '3', '4', '5', '6', '7', '8.5', '9.5', '10.5'];
-function shoeSplit(text) {
-var t = String(text || '').trim(), m = t.match(/^(.*?)[\s,;:-]*(?:\bsize\s*|\bsz\.?\s*)?(\d{1,2}(?:\.5)?\s*(?:[ckyw]|kids|youth|toddler|wide)?)$/i);
-if (!m || !m[1].trim() || !/[a-z]/i.test(m[1])) return { item: t, size: '' };
-return { item: m[1].trim(), size: m[2].trim() };
-}
-function shoeLabel(name, rec) {
-var size = rec && rec.size, brand = rec && rec.brand, item = name;
-if (!size) { var sp = shoeSplit(name); item = sp.item; size = sp.size; }
-return [item, size ? 'size ' + size : '', brand || ''].filter(Boolean).join(' \u00b7 ');
-}
-function shoesForm() {
-var box = el('div', 'add shoe-add');
-var it = el('input', 'field'); it.type = 'text'; it.placeholder = 'Item (sneakers, boots\u2026)'; it.setAttribute('aria-label', 'Item'); it.autocomplete = 'off';
-var sz = el('input', 'field shoe-add__size'); sz.type = 'text'; sz.placeholder = 'Size'; sz.setAttribute('aria-label', 'Size'); sz.autocomplete = 'off'; sz.inputMode = 'decimal';
-var br = el('input', 'field'); br.type = 'text'; br.placeholder = 'Brand (optional)'; br.setAttribute('aria-label', 'Brand'); br.autocomplete = 'off';
-var chips = el('div', 'shoe-add__chips');
-SHOE_SIZES.forEach(function (v) {
-var c = el('button', 'chip', v); c.type = 'button'; c.setAttribute('aria-label', 'Size ' + v);
-c.addEventListener('click', function () { sz.value = v; chips.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('is-active', x === c); }); });
-chips.appendChild(c);
-});
-var go = el('button', 'btn'); go.type = 'button'; go.innerHTML = svg('plus') + 'Add';
-go.addEventListener('click', function () {
-var nm = it.value.trim(); if (!nm) { it.focus(); return; }
-var f = { person: state.person, item: nm, category: 'Shoes', type: 'Need', size: sz.value.trim() };
-if (br.value.trim()) f.brand = br.value.trim();
-closetSave(f);
-toast(nm + ' \u00b7 Need');
-it.value = ''; sz.value = ''; br.value = '';
-});
-var r1 = el('div', 'shoe-add__row'); r1.appendChild(it); r1.appendChild(sz);
-box.appendChild(r1); box.appendChild(chips); box.appendChild(br); box.appendChild(go);
-return box;
 }
 /* Generic in-app picker using the "Choose store" bottom sheet. */
 var _sheetMode = 'store';
@@ -4759,8 +4628,9 @@ if (row) {
 row.classList.toggle('is-done', next);
 setTimeout(renderTodo, next ? 450 : 0);   // let the circle fill, then fold it into Done
 } else renderTodo();
+if (moToday()) renderHome();
 tdRun(t.id, 'setTodoDone', [t.id, next], function () { saveCache(); },
-function () { t.done = !next; renderTodo(); toast('Couldn\u2019t save. Try again'); });
+function () { t.done = !next; renderTodo(); if (moToday()) renderHome(); toast('Couldn\u2019t save. Try again'); });
 }
 function deleteTodoRow(t) {
 var d = state.data;
@@ -4986,11 +4856,12 @@ else { var c = el('div', 'card'); recent.forEach(function (r) { c.appendChild(km
 });
 }
 /* ---------- The older kid's own school page (Nov 29): Classroom, his calendar, his email. His link only. ---------- */
+function moToday() { return !!(gcKid() && svOn()); }   // Dec 1: the older kid's merged Today (School + My day + To-do); Calendar stays its own tab
 function svOn() { return !!(state.data && state.data.schoolViewApi); }
 state.sv = { data: null, loading: false, tab: 'hw' };
 function loadSchoolView() {
 if (!svOn() || state.sv.loading) return; state.sv.loading = true;
-run('getSchoolView', [], function (r) { state.sv.loading = false; state.sv.data = r; renderSchool(); }, function () { state.sv.loading = false; state.sv.data = { ready: false }; renderSchool(); });
+run('getSchoolView', [], function (r) { state.sv.loading = false; state.sv.data = r; if (moToday()) renderHome(); else renderSchool(); }, function () { state.sv.loading = false; state.sv.data = { ready: false }; if (moToday()) renderHome(); else renderSchool(); });
 }
 function svTabs(root) {
 var seg = el('div', 'seg sv-tabs'); seg.setAttribute('role', 'tablist');
@@ -5074,7 +4945,7 @@ root.appendChild(el('p', 'sv-hint', 'From YHT and TAL in the last 3 weeks. Read 
 function renderAll() {
 fillViewerSelect();
 applyRoleNav();
-renderSchool(); renderHome(); renderCal(); renderGrocery(); renderDinners(); renderCloset(); renderTodo(); renderBudget(); renderMoney();
+renderSchool(); renderHome(); renderCal(); renderGrocery(); renderDinners(); renderTodo(); renderBudget(); renderMoney();
 afterDataPortal();
 syncUpload();
 }
@@ -6579,7 +6450,6 @@ Photos are shrunk on the phone to ~1600px JPEG; PDFs go as they are (max 6 MB). 
 var UPL = {
 shopping: { title: 'Upload to Shopping', hint: 'A receipt, a shopping list, or a photo of what\u2019s running low. It gets added to the list.' },
 dinners:  { title: 'Upload to Dinners', hint: 'A menu, a recipe or a meal plan. It gets added to this week\u2019s dinners.' },
-closet:   { title: 'Upload to Closet', hint: 'A photo of clothes, a size tag or a wish list. It gets added to the closet.' },
 todo:     { title: 'Upload to To-do', hint: 'A screenshot of to-dos, a school form or a bill. It becomes a to-do (with the due date).' },
 budget:   { title: 'Upload a receipt', hint: 'Receipts and bills. Each purchase gets logged in the spending history.' },
 schedule: { title: 'Upload to Schedule', hint: 'An invitation, a flyer or a schedule. It gets added to your calendar list.' },
@@ -6593,7 +6463,7 @@ var upl = { section: '', files: [], busy: false, forWho: '' };
 state.uploads = {};
 function uplAllowedHere(sec) { var a = state.data && state.data.uploadSections; return !!(sec && a && a.indexOf(sec) >= 0); }
 function uplCurrentSection() {
-var m = { grocery: 'shopping', dinners: 'dinners', closet: 'closet', todo: 'todo', budget: 'budget' };
+var m = { grocery: 'shopping', dinners: 'dinners', todo: 'todo', budget: 'budget' };
 if (state.screen !== 'me') return m[state.screen] || '';
 if (state.billOpen && state.mePane === 'work') return 'billing';
 return { today: 'schedule', work: 'work', prov: 'work', life: 'life', note: 'note' }[state.mePane || 'today'] || '';
