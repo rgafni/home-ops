@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var C = window.HOMEOPS_CONFIG || {};
-  var S = { data: null, err: '', loading: false, tab: 'overview', mode: 'year', month: '', cat: null, picking: null, root: null };
+  var S = { data: null, err: '', loading: false, tab: 'overview', mode: 'year', month: '', cat: null, picking: null, root: null, sec: '' };
   var COLORS = ['#2f6fdb', '#e08a1e', '#2a9d8f', '#8e5cd9', '#d64f7a', '#5b8c2a', '#c7a020', '#1d8fb8', '#a0522d', '#6c7a89', '#b5651d', '#3c9d5d'];
   var UNACC = '#c62828', UNACC_NAME = 'Unaccounted for';
   var CATS = ['Groceries', 'Eating out', 'Clothing and shoes', 'Personal care', 'Home and household', 'Home and repairs', 'Kids and baby',
@@ -23,7 +23,65 @@
   function $$(n) { return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }); }
   function $c(n) { return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function kfmt(v) { return v >= 10000 ? '$' + Math.round(v / 1000) + 'k' : v >= 1000 ? '$' + (Math.round(v / 100) / 10) + 'k' : '$' + Math.round(v); }
-  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function pct(a, b) {
+    if (!(b >= 1) || !isFinite(a) || !isFinite(b)) return null;
+    var p = Math.round(a / b * 100);
+    if (!isFinite(p) || Math.abs(p) > 500) return null;
+    return p;
+  }
+  function pctText(a, b) { var p = pct(a, b); return p == null ? '' : p + '%'; }
+  var INCOME_FEED_FROM = '2026-10';
+  var MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function mfull(ym) { var p = (ym || '').split('-'); return MONTH_FULL[+p[1] - 1] || ym; }
+  function incomeReady(P) {
+    if (!P || !(P.income >= 1)) return false;
+    if (S.mode === 'month' && S.month && S.month < INCOME_FEED_FROM) return false;
+    return true;
+  }
+  function noFeedMessage() {
+    var when = S.mode === 'month' && S.month ? mfull(S.month) : 'this period';
+    return 'Not enough bank data for ' + when + '. Your bank feeds start in late September.';
+  }
+  function kpis(items) {
+    var g = el('div', 'mo-kpis');
+    items.forEach(function (it) {
+      if (!it) return;
+      var d = el('div', 'mo-kpi' + (it.tone ? ' mo-kpi--' + it.tone : ''));
+      d.appendChild(el('div', 'mo-kpi-v', it.v));
+      d.appendChild(el('div', 'mo-kpi-l', it.l));
+      g.appendChild(d);
+    });
+    return g;
+  }
+  function disclosure(label, fill) {
+    var box = el('div', 'mo-disc');
+    var b = el('button', 'mo-why', label); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    var panel = el('div', 'mo-why-panel'); panel.hidden = true;
+    var filled = false;
+    b.addEventListener('click', function () {
+      if (!filled) { fill(panel); filled = true; }
+      var open = panel.hidden;
+      panel.hidden = !open;
+      b.classList.toggle('on', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    box.appendChild(b); box.appendChild(panel);
+    return box;
+  }
+  function sectionBar(items) {
+    var bar = el('div', 'mo-sec');
+    items.forEach(function (it) {
+      var b = el('button', S.sec === it[0] ? 'on' : '', it[1]); b.type = 'button';
+      b.addEventListener('click', function () { S.sec = S.sec === it[0] ? '' : it[0]; render(); });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+  function aboutNumbers(panel) {
+    panel.appendChild(el('p', 'mo-note', (S.data.source || 'Bank feeds') + ', pulled ' + S.data.built.split(' ')[0] + '.'));
+    panel.appendChild(el('p', 'mo-note', 'Citi checking history starts Oct 1, 2026, and TD checking starts Sep 28, 2026. Earlier paychecks are not here. Mortgage, electric, gas, T-Mobile and tuition only show up once those bank accounts start.'));
+    if (S.data.moneyInNote) panel.appendChild(el('p', 'mo-note', S.data.moneyInNote));
+  }
   function mlabel(ym, long) { var p = ym.split('-'); return MN[+p[1] - 1] + (long ? ' ' + p[0] : ''); }
   function dlabel(d) { var p = d.split('-'); return MN[+p[1] - 1] + ' ' + (+p[2]); }
     function tag(kind) { var t = el('span', 'mo-tag mo-tag--' + kind, kind === 'bank' ? 'Bank feed' : kind === 'plan' ? 'From the plan, not a bank feed' : kind === 'none' ? 'Not connected yet' : 'Estimate'); return t; }
@@ -33,16 +91,20 @@
     var s = el('style'); s.id = 'mo-css';
     s.textContent = [
       '.mo{padding:0 0 24px;font-size:15px;line-height:1.35;color:var(--ink,#1b1f24)}',
-      '.mo-tabs{display:flex;gap:4px;background:#eef1f5;border-radius:12px;padding:4px;margin:4px 0 10px;position:sticky;top:0;z-index:3}',
-      '.mo-tabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 2px;font:inherit;font-size:13px;font-weight:700;color:#4a5361}',
+      '.mo-tabs-wrap{position:sticky;top:0;z-index:3;margin:4px 0 10px;padding-bottom:2px;background:var(--bg,#f3f5f7)}',
+      '.mo-tabs{display:flex;gap:2px;background:#eef1f5;border-radius:12px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
+      '.mo-tabs::-webkit-scrollbar{display:none}',
+      '.mo-tabs button{flex:1 0 auto;border:0;background:none;border-radius:9px;padding:8px 7px;font:inherit;font-size:12px;font-weight:700;color:#4a5361;white-space:nowrap}',
       '.mo-tabs button.on{background:#fff;color:#1b1f24;box-shadow:0 1px 3px rgba(0,0,0,.12)}',
       '.mo-per{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.mo-per::-webkit-scrollbar{display:none}',
       '.mo-per button{flex:0 0 auto;border:1px solid #cfd6df;background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:600;color:#333}',
       '.mo-per button.on{background:#1b1f24;color:#fff;border-color:#1b1f24}',
       '.mo-card{background:#fff;border:1px solid #e3e7ec;border-radius:14px;padding:14px;margin:0 0 12px}',
       '.mo-h{font-size:17px;font-weight:800;margin:0 0 2px}.mo-sub{font-size:13px;color:#5d6673;margin:0 0 10px}',
-      '.mo-big{font-size:44px;font-weight:900;line-height:1;color:' + UNACC + ';letter-spacing:-1px}',
+      '.mo-line{font-size:13px;color:#5d6673;margin:6px 0 0;font-weight:600}',
+      '.mo-big{font-size:40px;font-weight:900;line-height:1;color:' + UNACC + ';letter-spacing:-1px}',
       '.mo-hero{border:2px solid ' + UNACC + ';background:#fff6f5}',
+      '.mo-hero--calm{border-color:#e3e7ec;background:#fff}',
       '.mo-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eef0f3;cursor:pointer}',
       '.mo-row:first-child{border-top:0}.mo-row .nm{flex:1;min-width:0}.mo-row .nm b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mo-row .nm small{display:block;color:#66707c;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
@@ -61,9 +123,18 @@
       '.mo-li{margin:6px 0 0;padding-left:20px}.mo-li li{margin:4px 0}',
       '.mo-note{font-size:13px;color:#5d6673;margin:8px 0 0}',
       '.mo-ys{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mo-ys div{background:#f6f8fa;border-radius:10px;padding:10px}.mo-ys b{display:block;font-size:18px}.mo-ys span{font-size:12.5px;color:#5d6673}',
-      '.mo-tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
-      '.mo-tabs::-webkit-scrollbar{display:none}',
-      '.mo-tabs button{flex:1 0 auto;min-width:64px}',
+      '.mo-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}',
+      '.mo-kpi{background:#f6f8fa;border-radius:12px;padding:12px 10px}',
+      '.mo-kpi-v{font-size:22px;font-weight:800;line-height:1.1;letter-spacing:-0.3px}',
+      '.mo-kpi-l{font-size:12px;color:#5d6673;margin-top:4px;font-weight:600}',
+      '.mo-kpi--warn .mo-kpi-v{color:#c62828}.mo-kpi--ok .mo-kpi-v{color:#1e6b3a}',
+      '.mo-sec{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.mo-sec::-webkit-scrollbar{display:none}',
+      '.mo-sec button{flex:0 0 auto;border:1px solid #cfd6df;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:#333}',
+      '.mo-sec button.on{background:#1b1f24;color:#fff;border-color:#1b1f24}',
+      '.mo-disc{margin:4px 0 12px}',
+      '.mo-why{border:0;background:none;padding:6px 0;font:inherit;font-size:13px;font-weight:700;color:#2f6fdb}',
+      '.mo-why.on{color:#1b1f24}',
+      '.mo-why-panel{padding:4px 0 2px}',
       '.mo-neg{color:#c62828}.mo-pos{color:#1e6b3a}',
       '.mo-step{padding:9px 0;border-top:1px solid #eef0f3}',
       '.mo-step:first-child{border-top:0}',
@@ -74,6 +145,7 @@
       '.mo-key span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5d6673}',
       '.mo-key i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:0 0 12px}'
     ].join('\n');
+
     document.head.appendChild(s);
   }
 
@@ -186,7 +258,7 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
     var W = 300, R = 120, r = 74, cx = W / 2, cy = W / 2, a0 = -Math.PI / 2;
     var g = svg('svg', { viewBox: '0 0 ' + W + ' ' + W, class: 'mo-chart', role: 'img', 'aria-label': 'Pie chart' });
     items.forEach(function (it) {
-      var frac = Math.max(0, it.v) / total; if (frac <= 0) return;
+      if (!(total >= 1)) return; var frac = Math.max(0, it.v) / total; if (frac <= 0) return;
       var a1 = a0 + frac * Math.PI * 2 - 0.0001, big = frac > 0.5 ? 1 : 0;
       var p = function (rad, a) { return (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2); };
       var d = 'M' + p(R, a0) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + p(R, a1) + ' L' + p(r, a1) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + p(r, a0) + ' Z';
@@ -211,7 +283,7 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
     items.forEach(function (it) {
       var row = el('div', 'mo-row'); var sw = el('span', 'mo-sw'); sw.style.background = it.c; row.appendChild(sw);
       var nm = el('div', 'nm'); nm.appendChild(el('b', '', it.n)); if (it.sub) nm.appendChild(el('small', '', it.sub)); row.appendChild(nm);
-      var am = el('div', 'am', $$(it.v)); am.appendChild(el('small', '', pct(it.v, total) + '%')); row.appendChild(am);
+      var am = el('div', 'am', $$(it.v)); var pt = pctText(it.v, total); if (pt) am.appendChild(el('small', '', pt)); row.appendChild(am);
       row.addEventListener('click', function () { onTap(it.n); }); box.appendChild(row);
     });
     return box;
@@ -262,65 +334,72 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
 
   function overview(root) {
     var P = picture();
-    var shortHist = S.mode === 'year' || (S.mode === 'month' && S.month < '2026-10');
-    var hero = el('div', 'mo-card mo-hero');
+    var ready = incomeReady(P);
+    var hero = el('div', 'mo-card ' + (ready ? 'mo-hero' : 'mo-hero mo-hero--calm'));
     hero.appendChild(el('div', 'mo-h', UNACC_NAME));
-    if (P.income) {
-      hero.appendChild(el('div', 'mo-big', pct(P.unacc, P.income) + '%'));
-      hero.appendChild(el('p', 'mo-sub', $$(P.unacc) + ' of the ' + $$(P.income) + ' coming in (' + plabel() + ') has no known place it went. Money in is real deposits from the bank feed, not an estimate.'));
+    if (ready) {
+      var pctx = pctText(P.unacc, P.income);
+      if (pctx) hero.appendChild(el('div', 'mo-big', pctx));
+      hero.appendChild(el('p', 'mo-line', $$(P.unacc) + ' of ' + $$(P.income) + ' in, ' + plabel()));
+      hero.appendChild(kpis([
+        { v: $$(P.income), l: 'Money in' },
+        { v: $$(P.out), l: 'Spent' },
+        { v: $$(P.unsorted), l: 'Not sorted yet', tone: P.unsorted ? 'warn' : '' },
+        { v: $$(P.gap), l: 'In, with no known place' }
+      ]));
     } else {
-      hero.appendChild(el('div', 'mo-big', '\u2014'));
-      hero.appendChild(el('p', 'mo-sub', 'No paychecks are in the feed for ' + plabel() + '. Citi checking history starts Oct 1, 2026, and TD checking starts Sep 28, 2026.'));
+      hero.appendChild(el('p', 'mo-line', noFeedMessage()));
+      hero.appendChild(kpis([
+        { v: $$(P.out), l: 'Spent on linked cards' },
+        { v: $$(P.unsorted), l: 'Not sorted yet', tone: P.unsorted ? 'warn' : '' }
+      ]));
     }
-    var sp = el('div', 'mo-split');
-    var a = el('div'); a.appendChild(el('b', '', $$(P.gap))); a.appendChild(el('span', '', 'Came in, but we can\u2019t see where it went')); sp.appendChild(a);
-    var b = el('div'); b.appendChild(el('b', '', $$(P.unsorted))); b.appendChild(el('span', '', 'Spent, but not sorted yet')); sp.appendChild(b);
-    hero.appendChild(sp);
-    if (P.over) hero.appendChild(el('p', 'mo-note', 'Known spending is ' + $$(P.over) + ' more than visible money in.'));
-    if (shortHist) {
-      hero.appendChild(el('p', 'mo-note', 'Citi paychecks are only in the feed from Oct 1, 2026, and TD checking from Sep 28, 2026. Earlier paychecks are not here, so a whole-year comparison of money in vs money out is incomplete. Mortgage, electric, gas, T-Mobile and tuition also only show up once those bank accounts start.'));
+    if (P.unsorted) {
+      var sb = el('button', 'mo-btn', 'Sort charges'); sb.type = 'button'; sb.style.marginTop = '10px';
+      sb.addEventListener('click', function () { openCat('Not sorted yet'); }); hero.appendChild(sb);
     }
-    var cw = S.data.completeWindow;
-    if (cw && S.mode === 'year') {
-      var Q = picture(cw[0], cw[1]);
-      var box = el('div'); box.style.cssText = 'margin-top:12px;padding-top:12px;border-top:1px solid #f0c0bc';
-      box.appendChild(el('div', 'mo-h', 'October and November, when we can see Citi and TD')).style.fontSize = '15px';
-      box.appendChild(el('p', 'mo-sub', (S.data.completeWindowLabel || '') + '. Visible money in ' + $$(Q.income) + '. Known spending ' + $$(Q.out) + '. Unaccounted for ' + $$(Q.unacc) + ' (' + pct(Q.unacc, Q.income) + '% of money in).'));
-      if (Q.over) box.appendChild(el('p', 'mo-note', 'Known spending was ' + $$(Q.over) + ' more than visible money in in those two months (including leftover plan lines for loans, Rogue insurance and allowances).'));
-      if (Q.gap) box.appendChild(el('p', 'mo-note', $$(Q.gap) + ' came in during those two months with no known place it went, plus ' + $$(Q.unsorted) + ' not sorted yet.'));
-      hero.appendChild(box);
-    }
-    hero.appendChild(el('div', 'mo-h', 'What would fill the gap')).style.cssText = 'font-size:15px;margin-top:12px';
-    var ul = el('ol', 'mo-li');
-    ['Sort the unsorted charges (button below)', 'Link Amex 83007, Visa 7430, and the unlinked checking *3502, *4112 and savings *0564, if those are yours', 'Earlier paychecks (before Oct 2026) are not in the Citi or TD feed', 'Add cash and any other cards you use']
-      .forEach(function (x) { ul.appendChild(el('li', '', x)); });
-    hero.appendChild(ul);
-    var sb = el('button', 'mo-btn', 'Sort unknown charges'); sb.type = 'button'; sb.style.marginTop = '10px'; sb.addEventListener('click', function () { openCat('Not sorted yet'); }); hero.appendChild(sb);
+    hero.appendChild(disclosure('Why?', function (panel) {
+      if (ready && P.over) panel.appendChild(el('p', 'mo-note', 'Known spending is ' + $$(P.over) + ' more than visible money in.'));
+      panel.appendChild(el('p', 'mo-note', 'Money in is real deposits from the bank feed, not an estimate. Citi checking history starts Oct 1, 2026, and TD checking starts Sep 28, 2026.'));
+      if (S.mode === 'year' || (S.mode === 'month' && S.month < INCOME_FEED_FROM)) {
+        panel.appendChild(el('p', 'mo-note', 'Earlier paychecks are not here, so a whole-year comparison of money in vs money out is incomplete.'));
+      }
+      var cw = S.data.completeWindow;
+      if (cw && S.mode === 'year') {
+        var Q = picture(cw[0], cw[1]);
+        var qp = pctText(Q.unacc, Q.income);
+        var line = (S.data.completeWindowLabel || 'October and November') + '. Money in ' + $$(Q.income) + '. Spent ' + $$(Q.out) + '. Unaccounted for ' + $$(Q.unacc);
+        if (qp) line += ' (' + qp + ' of money in)';
+        line += '.';
+        panel.appendChild(el('p', 'mo-note', line));
+      }
+      panel.appendChild(el('p', 'mo-note', 'To fill the gap: sort unknown charges, link any other cards or banks that are yours, and add cash you spend.'));
+    }));
     root.appendChild(hero);
 
     var card = el('div', 'mo-card');
-    card.appendChild(el('div', 'mo-h', 'Where the money went'));
-    card.appendChild(el('p', 'mo-sub', plabel() + '. Known spending ' + $$(P.out) + '. Visible money in ' + $$(P.income) + '. Tap a slice or a line.'));
+    card.appendChild(el('div', 'mo-h', 'Where it went'));
     var items = sorted(P.cats).map(function (x, i) { return { n: x[0], v: x[1], c: colorFor(x[0], i) }; });
-    var top = items.slice(0, 8), rest = items.slice(8), rv = sum(rest, function (x) { return x.v; });
-    if (rv > 0) top.push({ n: 'Everything else', v: rv, c: '#9aa4b0', sub: rest.map(function (x) { return x.n; }).join(', ') });
-    top.unshift({ n: UNACC_NAME, v: P.unacc, c: UNACC, sub: 'Not sorted ' + $$(P.unsorted) + (P.gap ? ' + can\u2019t see ' + $$(P.gap) : '') + (P.over ? ' \u00b7 spending is ' + $$(P.over) + ' over visible money in' : '') });
-    var tot = Math.max(P.income, P.out, sum(top, function (x) { return x.v; }));
+    var top = items.slice(0, 5), rest = items.slice(5), rv = sum(rest, function (x) { return x.v; });
+    if (rv > 0) top.push({ n: 'Everything else', v: rv, c: '#9aa4b0', sub: rest.length + ' smaller categories' });
+    if (P.unacc && ready) top.unshift({ n: UNACC_NAME, v: P.unacc, c: UNACC });
+    var tot = Math.max(ready ? P.income : 0, P.out, sum(top, function (x) { return x.v; }), 1);
     var tap = function (n) { if (n === UNACC_NAME) openCat('Not sorted yet'); else if (n !== 'Everything else') openCat(n); };
-    card.appendChild(donut(top, tot, tap, [P.income >= P.out * 0.8 ? 'Came in' : 'Spent', $$(P.income >= P.out * 0.8 ? P.income : P.out)]));
+    card.appendChild(donut(top, tot, tap, [ready && P.income >= P.out * 0.8 ? 'Came in' : 'Spent', $$(ready && P.income >= P.out * 0.8 ? P.income : P.out)]));
     card.appendChild(legend(top, tot, tap));
-    var lg = el('div', ''); lg.appendChild(tag('bank')); lg.appendChild(document.createTextNode(' Lines from a linked bank or card  ')); lg.appendChild(tag('plan')); lg.appendChild(document.createTextNode(' Student loans, Rogue insurance and allowances, which are not in a linked feed')); card.appendChild(lg);
     root.appendChild(card);
 
+    root.appendChild(sectionBar([['in', 'Money in'], ['paid', 'How it was paid']]));
+    if (S.sec === 'in') moneyInCard(root, P);
+    if (S.sec === 'paid') payTypes(root, P);
+  }
+  function moneyInCard(root, P) {
     var inc = el('div', 'mo-card'); inc.appendChild(el('div', 'mo-h', 'Money in'));
-    inc.appendChild(el('p', 'mo-sub', plabel() + '. Real deposits, not an estimate.'));
-    var incMap = {}; S.data.tx.forEach(function (t) { if (t.kind === 'income' && inPeriod(t.date)) incMap[t.name] = (incMap[t.name] || 0) + t.amt; });
+    var incMap = {}; S.data.tx.forEach(function (t) { if (t.kind === 'income' && inPeriod(t.date) && t.amt >= 1) incMap[t.name] = (incMap[t.name] || 0) + t.amt; });
     sorted(incMap).forEach(function (x) { var r = el('div', 'mo-row'); r.style.cursor = 'default'; var nm = el('div', 'nm'); nm.appendChild(el('b', '', x[0])); var sm = el('small'); sm.appendChild(tag('bank')); nm.appendChild(sm); r.appendChild(nm); r.appendChild(el('div', 'am', $$(x[1]))); inc.appendChild(r); });
-    if (P.refunds) { var rr = el('div', 'mo-row'); rr.style.cursor = 'default'; var nm2 = el('div', 'nm'); nm2.appendChild(el('b', '', 'Refunds back (already taken off spending)')); var sm2 = el('small'); sm2.appendChild(tag('bank')); nm2.appendChild(sm2); rr.appendChild(nm2); rr.appendChild(el('div', 'am', $$(P.refunds))); inc.appendChild(rr); }
-    if (!sorted(incMap).length) inc.appendChild(el('p', 'mo-note', 'No deposits in this period. Citi history starts Oct 1, 2026.'));
-    if (S.data.moneyInNote) inc.appendChild(el('p', 'mo-note', S.data.moneyInNote));
+    if (P.refunds) { var rr = el('div', 'mo-row'); rr.style.cursor = 'default'; var nm2 = el('div', 'nm'); nm2.appendChild(el('b', '', 'Refunds back')); var sm2 = el('small'); sm2.appendChild(tag('bank')); nm2.appendChild(sm2); rr.appendChild(nm2); rr.appendChild(el('div', 'am', $$(P.refunds))); inc.appendChild(rr); }
+    if (!sorted(incMap).length) inc.appendChild(el('p', 'mo-note', noFeedMessage()));
     root.appendChild(inc);
-    payTypes(root, P);
   }
 
   function payTypes(root, P) {
@@ -357,22 +436,34 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
 
   function spending(root) {
     var sp = spendTx(), cats = byCat(sp), tot = sum(sp);
-    var card = el('div', 'mo-card'); card.appendChild(el('div', 'mo-h', 'Spending by category'));
-    var s = el('p', 'mo-sub', plabel() + '. ' + sp.length + ' charges across linked cards and banks. Tap a slice or a line to see the charges. '); s.appendChild(tag('bank')); card.appendChild(s);
+    var card = el('div', 'mo-card');
+    card.appendChild(el('div', 'mo-h', 'Spending'));
+    card.appendChild(el('div', 'mo-big', $$(tot))).style.color = '#1b1f24';
+    card.appendChild(el('p', 'mo-line', sp.length + ' charges, ' + plabel()));
     var all = sorted(cats).map(function (x, i) { return { n: x[0], v: x[1], c: colorFor(x[0], i) }; });
-    var items = S.showAll ? all : all.slice(0, 9), rest = all.slice(9);
-    if (!S.showAll && rest.length) items.push({ n: 'Everything else', v: sum(rest, function (x) { return x.v; }), c: '#9aa4b0', sub: rest.length + ' smaller categories. Tap to list them.' });
+    var items = S.showAll ? all : all.slice(0, 5), rest = all.slice(5);
+    if (!S.showAll && rest.length) items.push({ n: 'Everything else', v: sum(rest, function (x) { return x.v; }), c: '#9aa4b0', sub: rest.length + ' smaller categories' });
     var tap = function (n) { if (n === 'Everything else') { S.showAll = true; render(); } else openCat(n); };
-    card.appendChild(donut(items, tot, tap, ['Spent', $$(tot)]));
-    card.appendChild(legend(items, tot, tap));
+    if (tot >= 1) {
+      card.appendChild(donut(items, tot, tap, ['Spent', $$(tot)]));
+      card.appendChild(legend(items, tot, tap));
+    }
     if (S.showAll && rest.length) { var lb = el('button', 'mo-btn', 'Show fewer'); lb.type = 'button'; lb.addEventListener('click', function () { S.showAll = false; render(); }); card.appendChild(lb); }
     root.appendChild(card);
+    root.appendChild(sectionBar([['stores', 'Stores'], ['amazon', 'Amazon']]));
+    if (S.sec === 'stores') storesCard(root, sp, tot);
+    if (S.sec === 'amazon') amazon(root, sp);
+  }
+  function storesCard(root, sp, tot) {
     var m = {}; sp.forEach(function (t) { m[t.name] = (m[t.name] || 0) + t.amt; });
-    var tm = el('div', 'mo-card'); tm.appendChild(el('div', 'mo-h', 'Top stores')); tm.appendChild(el('p', 'mo-sub', plabel()));
-    sorted(m).slice(0, 10).forEach(function (x, i) { var r = el('div', 'mo-row'); r.style.cursor = 'default'; r.appendChild(el('b', '', (i + 1) + '.')); var nm = el('div', 'nm'); nm.appendChild(el('b', '', x[0]));
-      nm.appendChild(el('small', '', sp.filter(function (t) { return t.name === x[0]; }).length + ' charges')); r.appendChild(nm); var am = el('div', 'am', $$(x[1])); am.appendChild(el('small', '', pct(x[1], tot) + '%')); r.appendChild(am); tm.appendChild(r); });
+    var tm = el('div', 'mo-card'); tm.appendChild(el('div', 'mo-h', 'Top stores'));
+    sorted(m).slice(0, 10).forEach(function (x, i) {
+      var r = el('div', 'mo-row'); r.style.cursor = 'default'; r.appendChild(el('b', '', (i + 1) + '.'));
+      var nm = el('div', 'nm'); nm.appendChild(el('b', '', x[0]));
+      nm.appendChild(el('small', '', sp.filter(function (t) { return t.name === x[0]; }).length + ' charges')); r.appendChild(nm);
+      var am = el('div', 'am', $$(x[1])); var pt = pctText(x[1], tot); if (pt) am.appendChild(el('small', '', pt)); r.appendChild(am); tm.appendChild(r);
+    });
     root.appendChild(tm);
-    amazon(root, sp);
   }
   function amazon(root, sp) {
     var az = sp.filter(function (t) { return t.amazon; }); if (!az.length) return;
@@ -423,21 +514,49 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
     var ms = months();
     var vals = ms.map(function (m) { return monthNet(m); });
     var sel = S.mode === 'month' ? ms.indexOf(S.month) : -1;
-    var c1 = el('div', 'mo-card'); c1.appendChild(el('div', 'mo-h', 'Spending by month'));
-    var s1 = el('p', 'mo-sub', 'Linked cards and banks only, after refunds. Plan lines for student loans, Rogue insurance and allowances are left off the bars. Tap a month to see what it went to. '); s1.appendChild(tag('bank')); c1.appendChild(s1);
+    var c1 = el('div', 'mo-card'); c1.appendChild(el('div', 'mo-h', 'By month'));
+    if (S.mode === 'year') {
+      var yearP = picture();
+      var bank = sum(vals);
+      var bi = vals.indexOf(Math.max.apply(null, vals)), lo = vals.indexOf(Math.min.apply(null, vals));
+      var yearItems = [
+        { v: $$(bank), l: 'Spent on linked accounts' },
+        { v: $$(bank / Math.max(1, ms.length)), l: 'Average a month' },
+        { v: $$(vals[bi]), l: 'Biggest: ' + mlabel(ms[bi], true) },
+        { v: $$(vals[lo]), l: 'Smallest: ' + mlabel(ms[lo], true) }
+      ];
+      if (incomeReady(yearP)) yearItems.push({ v: $$(yearP.income), l: 'Money in (from Oct)' });
+      c1.appendChild(kpis(yearItems));
+    }
     c1.appendChild(bars(vals, ms.map(function (m) { return mlabel(m); }).map(function (x) { return x.slice(0, 3); }), sel, function (i) { S.mode = 'month'; S.month = ms[i]; render(); }));
     if (sel >= 0) {
       var P = picture(S.month + '-01', S.month + '-31');
+      var ready = (S.month >= INCOME_FEED_FROM) && (P.income >= 1);
+      var monthK = [{ v: $$(vals[sel]), l: 'Spent, ' + mlabel(S.month, true) }, { v: $$(P.unsorted), l: 'Not sorted yet' }];
+      if (ready) {
+        monthK.splice(1, 0, { v: $$(P.income), l: 'Money in' });
+        var up = pctText(P.unacc, P.income);
+        monthK.push({ v: up || $$(P.unacc), l: up ? 'Unaccounted for' : 'Unaccounted for (amount)', tone: P.unacc ? 'warn' : '' });
+      } else {
+        monthK.push({ v: 'No feed yet', l: 'Money in' });
+      }
+      c1.appendChild(kpis(monthK));
+      if (!ready) c1.appendChild(el('p', 'mo-line', noFeedMessage()));
       var items = sorted(P.cats).concat(P.unsorted ? [['Not sorted yet', P.unsorted]] : []).sort(function (a, b) { return b[1] - a[1]; });
-      c1.appendChild(el('div', 'mo-h', mlabel(S.month, true) + ': ' + $$(vals[sel]))).style.cssText = 'font-size:15px;margin-top:8px';
-      c1.appendChild(legend(items.slice(0, 6).map(function (x, i) { return { n: x[0], v: x[1], c: colorFor(x[0], i) }; }), vals[sel], openCat));
+      if (vals[sel] >= 1) c1.appendChild(legend(items.slice(0, 5).map(function (x, i) { return { n: x[0], v: x[1], c: colorFor(x[0], i) }; }), vals[sel], openCat));
     }
     root.appendChild(c1);
-    var c2 = el('div', 'mo-card'); c2.appendChild(el('div', 'mo-h', 'Trend')); c2.appendChild(el('p', 'mo-sub', 'Each month, and the average of the last 3 months. Earlier months are mostly the Chase and Amex cards, because Citi and TD checking history starts in fall 2026.'));
-    c2.appendChild(line(vals, ms.map(function (m) { return mlabel(m).charAt(0); })));
-    c2.appendChild(keyRow([['Each month', '#2f6fdb'], ['3-month average', '#e08a1e']]));
-    root.appendChild(c2);
-    yearSummary(root, ms, vals);
+    root.appendChild(sectionBar([['trend', 'Trend'], ['year', 'Year summary']]));
+    if (S.sec === 'trend') {
+      var c2 = el('div', 'mo-card'); c2.appendChild(el('div', 'mo-h', 'Trend'));
+      c2.appendChild(line(vals, ms.map(function (m) { return mlabel(m).charAt(0); })));
+      c2.appendChild(keyRow([['Each month', '#2f6fdb'], ['3-month average', '#e08a1e']]));
+      c2.appendChild(disclosure('Details', function (panel) {
+        panel.appendChild(el('p', 'mo-note', 'Earlier months are mostly the Chase and Amex cards, because Citi and TD checking history starts in fall 2026.'));
+      }));
+      root.appendChild(c2);
+    }
+    if (S.sec === 'year') yearSummary(root, ms, vals);
   }
   function yearSummary(root, ms, vals) {
     var P = picture();
@@ -448,53 +567,85 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
     var ts = sorted(st);
     var charges = S.data.tx.filter(function (t) { return t.kind === 'spend' && inPeriod(t.date); }).length;
     var c = el('div', 'mo-card'); c.appendChild(el('div', 'mo-h', 'Your year'));
-    var s = el('p', 'mo-sub', 'Dec 2025 to Nov 2026, like a card\u2019s year-end summary, now across every linked account. '); s.appendChild(tag('bank')); c.appendChild(s);
+    var incLabel = incomeReady(P) ? $$(P.income) : 'Not enough data';
+    var unaccLabel = incomeReady(P) ? $$(P.unacc) : 'Not enough data';
     var g = el('div', 'mo-ys');
     [[$$(bank), 'Spent on linked accounts'], [$$(bank / ms.length), 'Average a month (linked accounts)'], [$$(vals[bi]), 'Biggest month: ' + mlabel(ms[bi], true)], [$$(vals[lo]), 'Smallest month: ' + mlabel(ms[lo], true)],
-     [cats[0][0], 'Top category: ' + $$(cats[0][1])], [ts[0][0], 'Top store: ' + $$(ts[0][1])], [String(charges), 'Charges'], [$$(P.income), 'Visible money in'], [$$(P.refunds), 'Refunds back'], [$$(P.unacc), 'Unaccounted for']]
+     [cats[0][0], 'Top category: ' + $$(cats[0][1])], [ts[0][0], 'Top store: ' + $$(ts[0][1])], [String(charges), 'Charges'], [incLabel, 'Visible money in'], [$$(P.refunds), 'Refunds back'], [unaccLabel, 'Unaccounted for']]
       .forEach(function (x) { var d = el('div'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); g.appendChild(d); });
     c.appendChild(g);
-    c.appendChild(el('p', 'mo-note', 'Visible money in only covers paychecks from Oct 2026 on. Top category includes leftover plan lines if they are large.'));
+    c.appendChild(disclosure('Details', function (panel) {
+      panel.appendChild(el('p', 'mo-note', 'Dec 2025 to Nov 2026, across every linked account. Visible money in only covers paychecks from Oct 2026 on. Top category includes leftover plan lines if they are large.'));
+    }));
     root.appendChild(c);
   }
 
   function billsView(root) {
-    var D = S.data, c = el('div', 'mo-card'); c.appendChild(el('div', 'mo-h', 'Bills every month'));
+    var D = S.data;
     var all = D.planBills.map(function (b) { return { b: b, src: 'plan' }; }).concat((D.chaseRecurring || []).map(function (b) { return { b: b, src: b.src === 'bank' ? 'bank' : 'plan' }; }));
     all.sort(function (a, b) {
       function num(x) { var m = String(x.b.due).match(/(\d+)/); return m ? +m[1] : 99; }
       return num(a) - num(b);
     });
     var tot = sum(all, function (x) { return x.b.monthly; });
-    c.appendChild(el('p', 'mo-sub', 'About ' + $$(tot) + ' a month, using the last known amount for bills that vary. Sorted by due day.'));
-    all.forEach(function (x) { var r = el('div', 'mo-row'); r.style.cursor = 'default'; var nm = el('div', 'nm'); nm.appendChild(el('b', '', x.b.name));
-      nm.appendChild(el('small', '', 'Due: ' + x.b.due + ' \u00b7 Paid from: ' + x.b.paidFrom + (x.b.note ? ' \u00b7 ' + x.b.note : ''))); var sm = el('small'); sm.appendChild(tag(x.src)); nm.appendChild(sm); r.appendChild(nm);
-      r.appendChild(el('div', 'am', $c(x.b.monthly))); c.appendChild(r); });
-    root.appendChild(c);
-    var d = el('div', 'mo-card'); d.appendChild(el('div', 'mo-h', 'Debts')); d.appendChild(el('p', 'mo-sub', 'What is owed, where it is known.'));
-    D.debts.forEach(function (x) { var r = el('div', 'mo-row'); r.style.cursor = 'default'; var nm = el('div', 'nm'); nm.appendChild(el('b', '', x.name));
-      var sm = el('small'); sm.style.whiteSpace = 'normal'; sm.textContent = x.note; nm.appendChild(sm); var tg = el('small'); tg.appendChild(tag(x.src)); nm.appendChild(tg); r.appendChild(nm);
-      var am = el('div', 'am', x.owed != null ? $c(x.owed) : 'Not known'); if (x.monthly) am.appendChild(el('small', '', $c(x.monthly) + ' due')); r.appendChild(am); d.appendChild(r); });
-    root.appendChild(d);
-    var n = el('div', 'mo-card'); n.appendChild(el('div', 'mo-h', 'Accounts and history'));
-    D.accounts.forEach(function (a) {
-      var r = el('div', 'mo-row'); r.style.display = 'block'; r.style.cursor = 'default';
-      var top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start';
-      var nm = el('div', 'nm'); nm.appendChild(el('b', '', a.name));
-      if (a.historyLabel) nm.appendChild(el('small', '', a.historyLabel));
-      top.appendChild(nm);
-      var right = el('div', 'am');
-      if (a.status === 'connected' && a.balance != null) right.textContent = (a.kind === 'card' ? 'Owes ' : '') + $c(a.balance);
-      else if (a.status === 'not tracked') right.textContent = 'Not tracked';
-      else right.textContent = 'Not connected yet';
-      top.appendChild(right); r.appendChild(top);
-      var sm = el('div', 'mo-note'); sm.style.margin = '2px 0 0'; sm.appendChild(tag(a.status === 'connected' ? 'bank' : 'none'));
-      if (a.status === 'connected') sm.lastChild.textContent = 'Connected';
-      if (a.status === 'not tracked') sm.lastChild.textContent = 'Not tracked';
-      r.appendChild(sm); n.appendChild(r);
+    var debtTot = sum(D.debts, function (x) { return x.owed || 0; });
+    var hero = el('div', 'mo-card');
+    hero.appendChild(el('div', 'mo-h', 'Bills and debts'));
+    hero.appendChild(kpis([
+      { v: $$(tot), l: 'Bills a month' },
+      { v: $$(debtTot), l: 'Debts, where known' },
+      { v: String(all.length), l: 'Monthly bills' },
+      { v: String(D.debts.length), l: 'Debts listed' }
+    ]));
+    root.appendChild(hero);
+    var c = el('div', 'mo-card'); c.appendChild(el('div', 'mo-h', 'Bills every month'));
+    all.forEach(function (x) {
+      var r = el('div', 'mo-row'); r.style.cursor = 'default';
+      var nm = el('div', 'nm'); nm.appendChild(el('b', '', x.b.name));
+      nm.appendChild(el('small', '', 'Due: ' + x.b.due)); r.appendChild(nm);
+      r.appendChild(el('div', 'am', $c(x.b.monthly))); c.appendChild(r);
     });
-    n.appendChild(el('p', 'mo-note', 'Nothing here is made up. A short history means earlier months are missing, not zero.'));
-    root.appendChild(n);
+    c.appendChild(disclosure('Details', function (panel) {
+      all.forEach(function (x) {
+        panel.appendChild(el('p', 'mo-note', x.b.name + ': paid from ' + x.b.paidFrom + (x.b.note ? '. ' + x.b.note : '') + '.'));
+      });
+    }));
+    root.appendChild(c);
+    root.appendChild(sectionBar([['debts', 'Debts'], ['accounts', 'Accounts']]));
+    if (S.sec === 'debts') {
+      var d = el('div', 'mo-card'); d.appendChild(el('div', 'mo-h', 'Debts'));
+      D.debts.forEach(function (x) {
+        var r = el('div', 'mo-row'); r.style.cursor = 'default';
+        var nm = el('div', 'nm'); nm.appendChild(el('b', '', x.name));
+        r.appendChild(nm);
+        var am = el('div', 'am', x.owed != null ? $c(x.owed) : 'Not known'); if (x.monthly) am.appendChild(el('small', '', $c(x.monthly) + ' due')); r.appendChild(am); d.appendChild(r);
+      });
+      d.appendChild(disclosure('Details', function (panel) {
+        D.debts.forEach(function (x) { if (x.note) panel.appendChild(el('p', 'mo-note', x.name + ': ' + x.note)); });
+      }));
+      root.appendChild(d);
+    }
+    if (S.sec === 'accounts') {
+      var n = el('div', 'mo-card'); n.appendChild(el('div', 'mo-h', 'Accounts and history'));
+      D.accounts.forEach(function (a) {
+        var r = el('div', 'mo-row'); r.style.display = 'block'; r.style.cursor = 'default';
+        var top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start';
+        var nm = el('div', 'nm'); nm.appendChild(el('b', '', a.name));
+        if (a.historyLabel) nm.appendChild(el('small', '', a.historyLabel));
+        top.appendChild(nm);
+        var right = el('div', 'am');
+        if (a.status === 'connected' && a.balance != null) right.textContent = (a.kind === 'card' ? 'Owes ' : '') + $c(a.balance);
+        else if (a.status === 'not tracked') right.textContent = 'Not tracked';
+        else right.textContent = 'Not connected yet';
+        top.appendChild(right); r.appendChild(top);
+        var sm = el('div', 'mo-note'); sm.style.margin = '2px 0 0'; sm.appendChild(tag(a.status === 'connected' ? 'bank' : 'none'));
+        if (a.status === 'connected') sm.lastChild.textContent = 'Connected';
+        if (a.status === 'not tracked') sm.lastChild.textContent = 'Not tracked';
+        r.appendChild(sm); n.appendChild(r);
+      });
+      n.appendChild(el('p', 'mo-note', 'Nothing here is made up. A short history means earlier months are missing, not zero.'));
+      root.appendChild(n);
+    }
   }
 
 
@@ -553,42 +704,33 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
 
   function planView(root) {
     var P = S.data.decPlan; if (!P) return;
-    var intro = el('div', 'mo-card');
-    intro.appendChild(el('div', 'mo-h', 'December plan'));
-    intro.appendChild(el('p', 'mo-sub', 'A plan for this month, as of ' + P.asOfLabel + '. Citi and the TD accounts are treated as one pool of cash.'));
-    intro.appendChild(el('p', 'mo-note', P.disclaimer));
-    root.appendChild(intro);
-
-    var cash = el('div', 'mo-card');
-    cash.appendChild(el('div', 'mo-h', 'Cash today'));
-    cash.appendChild(el('p', 'mo-sub', 'What is in each linked bank right now, then the total as one pool.'));
-    P.cash.forEach(function (a) {
-      var r = el('div', 'mo-row'); r.style.cursor = 'default';
-      var nm = el('div', 'nm'); nm.appendChild(el('b', '', a.name));
-      if (a.note) { var sm = el('small'); sm.style.whiteSpace = 'normal'; sm.textContent = a.note; nm.appendChild(sm); }
-      r.appendChild(nm);
-      var am = el('div', 'am', $c(a.amount)); if (a.amount < 0) am.className = 'am mo-neg';
-      r.appendChild(am); cash.appendChild(r);
-    });
-    var tot = el('div', 'mo-row'); tot.style.cursor = 'default';
-    var tnm = el('div', 'nm'); tnm.appendChild(el('b', '', 'Total as one pool')); tot.appendChild(tnm);
-    var tam = el('div', 'am', $c(P.cashTotal)); tot.appendChild(tam); cash.appendChild(tot);
-    if (P.paycheck) {
-      cash.appendChild(el('p', 'mo-note', P.paycheck.name + ': ' + $$(P.paycheck.amount) + '. ' + P.paycheck.note));
-    }
-    root.appendChild(cash);
-
-    var mean = el('div', 'mo-card');
-    mean.appendChild(el('div', 'mo-h', 'What this means'));
-    mean.appendChild(el('p', 'mo-sub', 'What to do first, then how the month plays out if every bill is paid.'));
-    var ol = el('ol', 'mo-li');
-    P.meaning.forEach(function (x) { ol.appendChild(el('li', '', x)); });
-    mean.appendChild(ol);
-    root.appendChild(mean);
-
+    var hero = el('div', 'mo-card');
+    hero.appendChild(el('div', 'mo-h', 'December plan'));
+    hero.appendChild(el('p', 'mo-line', 'As of ' + P.asOfLabel));
+    hero.appendChild(kpis([
+      { v: $c(P.cashTotal), l: 'Cash today', tone: P.cashTotal < 0 ? 'warn' : '' },
+      { v: $$(P.paycheck && P.paycheck.amount || 0), l: 'Expected paycheck' },
+      { v: $c(P.low), l: 'Low point before paycheck', tone: P.low < 0 ? 'warn' : '' },
+      { v: $c(P.end), l: 'After the paycheck', tone: P.end < 0 ? 'warn' : 'ok' }
+    ]));
+    hero.appendChild(disclosure('Why?', function (panel) {
+      panel.appendChild(el('p', 'mo-note', 'Citi and the TD accounts are treated as one pool of cash.'));
+      if (P.disclaimer) panel.appendChild(el('p', 'mo-note', P.disclaimer));
+      var ol = el('ol', 'mo-li');
+      (P.meaning || []).forEach(function (x) { ol.appendChild(el('li', '', x)); });
+      panel.appendChild(ol);
+      P.cash.forEach(function (a) {
+        var line = a.name + ': ' + $c(a.amount);
+        if (a.note) line += '. ' + a.note;
+        panel.appendChild(el('p', 'mo-note', line));
+      });
+      if (P.paycheck && P.paycheck.note) panel.appendChild(el('p', 'mo-note', P.paycheck.name + ': ' + $$(P.paycheck.amount) + '. ' + P.paycheck.note));
+    }));
+    root.appendChild(hero);
+    root.appendChild(sectionBar([['days', 'Day by day'], ['cards', 'Cards'], ['decbills', 'Bills'], ['options', 'Options']]));
+    if (S.sec === 'days') {
     var tl = el('div', 'mo-card');
-    tl.appendChild(el('div', 'mo-h', 'December cash, day by day'));
-    tl.appendChild(el('p', 'mo-sub', 'Each row is one bill or payment. The number on the right is cash left after that item. A tag of Estimate means the amount is from the last two months, not a fixed bill.'));
+    tl.appendChild(el('div', 'mo-h', 'Cash, day by day'));
     var start = el('div', 'mo-row'); start.style.cursor = 'default';
     start.appendChild(el('div', 'nm')).appendChild(el('b', '', 'Start today'));
     start.appendChild(el('div', 'am', $c(P.cashTotal)));
@@ -627,69 +769,83 @@ function b64(s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0;
       bar.appendChild(fill); row.appendChild(bar);
       tl.appendChild(row);
     });
-    tl.appendChild(el('p', 'mo-note', 'Low point before the paycheck: ' + $c(P.low) + '. After the expected paycheck: ' + $c(P.end) + '. Blue bars stay at or above $0. Red bars are below $0. Green is money in.'));
+    tl.appendChild(disclosure('Details', function (panel) {
+      panel.appendChild(el('p', 'mo-note', 'Low point before the paycheck: ' + $c(P.low) + '. After the expected paycheck: ' + $c(P.end) + '. Blue bars stay at or above $0. Red bars are below $0. Green is money in. A tag of Estimate means the amount is from the last two months, not a fixed bill.'));
+    }));
     root.appendChild(tl);
+    }
 
-    var cp = P.cardPayments;
-    var c1 = el('div', 'mo-card');
-    c1.appendChild(el('div', 'mo-h', cp.title));
-    c1.appendChild(el('p', 'mo-sub', cp.sub));
-    c1.appendChild(stackBars(cp.series, cp.labels, cp.totals));
-    c1.appendChild(colorKey(cp.series.map(function (s) { return { color: s.color, label: s.name }; })));
-    var xax = el('p', 'mo-note'); xax.textContent = 'Month the payment went through. The number on each bar is the total for that month.';
-    c1.appendChild(xax);
-    var bn = el('p', 'mo-note'); bn.style.color = '#c62828'; bn.style.fontWeight = '700'; bn.textContent = cp.bounced; c1.appendChild(bn);
-    c1.appendChild(el('p', 'mo-note', cp.chaseNote));
-    c1.appendChild(el('p', 'mo-note', cp.otherNote));
-    root.appendChild(c1);
-
-    var cs = P.cardSpend;
-    var c2 = el('div', 'mo-card');
-    c2.appendChild(el('div', 'mo-h', cs.title));
-    c2.appendChild(el('p', 'mo-sub', cs.sub));
-    hBarList(c2, cs.items, function (x) { return x.amount; }, function (x) { return x.name; }, function () { return '#2f6fdb'; });
-    var tot2 = el('p', 'mo-note'); tot2.style.fontWeight = '800'; tot2.style.color = '#1b1f24'; tot2.textContent = 'Total about ' + $$(cs.total) + ' a month on the two cards.';
-    c2.appendChild(tot2);
-    c2.appendChild(el('p', 'mo-note', cs.note));
-    root.appendChild(c2);
-
-    var bl = P.bills;
-    var c3 = el('div', 'mo-card');
-    c3.appendChild(el('div', 'mo-h', bl.title));
-    c3.appendChild(el('p', 'mo-sub', 'These ' + bl.items.length + ' add up to about ' + $$(bl.total) + ' a month. The number on the right is the last known amount.'));
-    var toneColor = { bank: '#2f6fdb', card: '#e08a1e', loan: '#c0392b' };
-    function dayLabel(d) { var suf = (d === 1 || d === 21 || d === 31) ? 'st' : (d === 2 || d === 22) ? 'nd' : (d === 3 || d === 23) ? 'rd' : 'th'; return d + suf; }
-    hBarList(c3, bl.items, function (x) { return x.amount; }, function (x) { return dayLabel(x.day) + '  ' + x.name; }, function (x) { return toneColor[x.tone] || '#2f6fdb'; }, function (x) { return 'Paid from: ' + x.paidFrom + (x.note ? '. ' + x.note : ''); });
-    c3.appendChild(colorKey(bl.key));
-    c3.appendChild(el('p', 'mo-note', bl.also));
-    root.appendChild(c3);
-
-    var opt = el('div', 'mo-card');
-    opt.appendChild(el('div', 'mo-h', 'Ways to make December work'));
-    opt.appendChild(el('p', 'mo-sub', 'Options only. Nothing has been requested or cancelled.'));
-    var ul = el('ol', 'mo-li');
-    P.options.forEach(function (x) { ul.appendChild(el('li', '', x)); });
-    opt.appendChild(ul);
-    root.appendChild(opt);
+    if (S.sec === 'cards') {
+      var cp = P.cardPayments;
+      var c1 = el('div', 'mo-card');
+      c1.appendChild(el('div', 'mo-h', cp.title));
+      c1.appendChild(stackBars(cp.series, cp.labels, cp.totals));
+      c1.appendChild(colorKey(cp.series.map(function (s) { return { color: s.color, label: s.name }; })));
+      c1.appendChild(disclosure('Details', function (panel) {
+        if (cp.sub) panel.appendChild(el('p', 'mo-note', cp.sub));
+        if (cp.bounced) { var bn = el('p', 'mo-note'); bn.style.color = '#c62828'; bn.style.fontWeight = '700'; bn.textContent = cp.bounced; panel.appendChild(bn); }
+        if (cp.chaseNote) panel.appendChild(el('p', 'mo-note', cp.chaseNote));
+        if (cp.otherNote) panel.appendChild(el('p', 'mo-note', cp.otherNote));
+      }));
+      root.appendChild(c1);
+      var cs = P.cardSpend;
+      var c2 = el('div', 'mo-card');
+      c2.appendChild(el('div', 'mo-h', cs.title));
+      hBarList(c2, cs.items, function (x) { return x.amount; }, function (x) { return x.name; }, function () { return '#2f6fdb'; });
+      var tot2 = el('p', 'mo-line'); tot2.style.fontWeight = '800'; tot2.style.color = '#1b1f24'; tot2.textContent = 'About ' + $$(cs.total) + ' a month on the two cards.';
+      c2.appendChild(tot2);
+      if (cs.note) c2.appendChild(disclosure('Details', function (panel) { panel.appendChild(el('p', 'mo-note', cs.note)); if (cs.sub) panel.appendChild(el('p', 'mo-note', cs.sub)); }));
+      root.appendChild(c2);
+    }
+    if (S.sec === 'decbills') {
+      var bl = P.bills;
+      var c3 = el('div', 'mo-card');
+      c3.appendChild(el('div', 'mo-h', bl.title));
+      c3.appendChild(el('p', 'mo-line', bl.items.length + ' bills, about ' + $$(bl.total) + ' a month'));
+      var toneColor = { bank: '#2f6fdb', card: '#e08a1e', loan: '#c0392b' };
+      function dayLabel(d) { var suf = (d === 1 || d === 21 || d === 31) ? 'st' : (d === 2 || d === 22) ? 'nd' : (d === 3 || d === 23) ? 'rd' : 'th'; return d + suf; }
+      hBarList(c3, bl.items, function (x) { return x.amount; }, function (x) { return dayLabel(x.day) + '  ' + x.name; }, function (x) { return toneColor[x.tone] || '#2f6fdb'; }, function (x) { return 'Paid from: ' + x.paidFrom + (x.note ? '. ' + x.note : ''); });
+      c3.appendChild(colorKey(bl.key));
+      if (bl.also) c3.appendChild(disclosure('Details', function (panel) { panel.appendChild(el('p', 'mo-note', bl.also)); }));
+      root.appendChild(c3);
+    }
+    if (S.sec === 'options') {
+      var opt = el('div', 'mo-card');
+      opt.appendChild(el('div', 'mo-h', 'Ways to make December work'));
+      opt.appendChild(el('p', 'mo-line', 'Options only. Nothing has been requested or cancelled.'));
+      var ul = el('ol', 'mo-li');
+      P.options.forEach(function (x) { ul.appendChild(el('li', '', x)); });
+      opt.appendChild(ul);
+      root.appendChild(opt);
+    }
   }
 
   function render() {
-    var root = S.root; if (!root) return; css(); root.innerHTML = ''; root.className = 'mo';
-    if (S.err === 'nofile') { var e = el('div', 'mo-card'); e.appendChild(el('div', 'mo-h', 'Money is not published yet')); e.appendChild(el('p', 'mo-sub', 'The locked money file is not on the site yet. Check back after it is added.')); root.appendChild(e); return; }
+    css();
+    var root = S.root; if (!root) return;
+    root.innerHTML = ''; root.className = 'mo';
+    if (S.err === 'nofile') { var e1 = el('div', 'mo-card'); e1.appendChild(el('div', 'mo-h', 'Money is not published yet')); e1.appendChild(el('p', 'mo-sub', 'The locked money file is not on this site yet.')); root.appendChild(e1); return; }
+    if (S.err === 'weak') { var e2 = el('div', 'mo-card'); e2.appendChild(el('div', 'mo-h', 'Couldn\u2019t open money')); e2.appendChild(el('p', 'mo-sub', 'This file is not locked with a strong enough method. Ask for a new file.')); root.appendChild(e2); return; }
     if (S.err) { var e3 = el('div', 'mo-card'); e3.appendChild(el('div', 'mo-h', 'Couldn\u2019t load money')); e3.appendChild(el('p', 'mo-sub', 'Check your connection, then open Money again.')); root.appendChild(e3); return; }
-    if (!S.data) { if (S.loading || !S.file) { root.appendChild(el('p', 'mo-sub', 'Loading\u2026')); return; } unlockScreen(root); return; }
+    if (!S.data) { if (S.loading || !S.file) { root.appendChild(el('p', 'mo-sub', 'Loading...')); return; } unlockScreen(root); return; }
     if (S.cat) { catView(root); return; }
+    var wrap = el('div', 'mo-tabs-wrap');
     var tabs = el('div', 'mo-tabs');
-    var tabList = [['overview', 'Overview'], ['spending', 'Spending'], ['months', 'Months'], ['bills', 'Bills and debts']];
+    var tabList = [['overview', 'Overview'], ['spending', 'Spending'], ['months', 'Months'], ['bills', 'Bills']];
     if (S.data.decPlan) tabList.push(['december', 'December']);
     if (S.tab === 'december' && !S.data.decPlan) S.tab = 'overview';
     tabList.forEach(function (t) {
-      var b = el('button', S.tab === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { S.tab = t[0]; render(); window.scrollTo(0, 0); }); tabs.appendChild(b); });
-    root.appendChild(tabs);
+      var b = el('button', S.tab === t[0] ? 'on' : '', t[1]); b.type = 'button';
+      b.addEventListener('click', function () { S.tab = t[0]; S.sec = ''; render(); window.scrollTo(0, 0); }); tabs.appendChild(b); });
+    wrap.appendChild(tabs); root.appendChild(wrap);
+    requestAnimationFrame(function () {
+      var on = tabs.querySelector('.on');
+      if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    });
     if (S.tab === 'overview' || S.tab === 'spending') periodBar(root);
-    var src = el('p', 'mo-note'); src.style.margin = '0 0 8px'; src.textContent = (S.data.source || 'Bank feeds') + ', pulled ' + S.data.built.split(' ')[0] + '.'; root.appendChild(src);
     ({ overview: overview, spending: spending, months: monthsView, bills: billsView, december: planView })[S.tab](root);
-    var lk = el('button', 'mo-btn', 'Lock Money and forget the passphrase on this phone'); lk.type = 'button'; lk.style.margin = '4px 0 20px'; lk.addEventListener('click', lock); root.appendChild(lk);
+    root.appendChild(disclosure('About these numbers', aboutNumbers));
+    var lk = el('button', 'mo-btn', 'Lock Money'); lk.type = 'button'; lk.style.margin = '4px 0 20px'; lk.addEventListener('click', lock); root.appendChild(lk);
   }
   function unlockScreen(root) {
     var c = el('form', 'mo-card'); c.setAttribute('autocomplete', 'off'); c.noValidate = true;
